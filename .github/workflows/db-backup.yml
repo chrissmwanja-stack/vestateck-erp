@@ -17,7 +17,9 @@ name: Database backup
 #                          user postgres.<project-ref>). Use the pooler, not
 #                          the direct db.<ref>.supabase.co host: that one is
 #                          IPv6-only and GitHub runners are IPv4.
-#   BACKUP_AGE_RECIPIENT   age public key (starts with "age1...")
+#   BACKUP_AGE_RECIPIENT   age public key (starts with "age1..."; a post-quantum
+#                          key from age-keygen 1.4.0 starts "age1pq1" and is
+#                          about 1960 characters, all lowercase, on ONE line)
 #   BACKUP_S3_BUCKET       bucket name
 #   BACKUP_S3_ENDPOINT     S3 endpoint URL (for R2:
 #                          https://<account-id>.r2.cloudflarestorage.com)
@@ -77,7 +79,13 @@ jobs:
           sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
           sudo apt-get update -qq
-          sudo apt-get install -y -qq "postgresql-client-${PG_MAJOR}" age
+          sudo apt-get install -y -qq "postgresql-client-${PG_MAJOR}"
+          # age from the Ubuntu archive is 1.1.1, which cannot encrypt to the
+          # post-quantum recipients (age1pq1...) that age-keygen 1.4.0 makes by
+          # default. Install the official 1.4.0 build, pinned by checksum.
+          curl -fsSL -o /tmp/age.tgz https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  /tmp/age.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/age.tgz -C /usr/local/bin --strip-components=1 age/age
           "/usr/lib/postgresql/${PG_MAJOR}/bin/pg_dump" --version
           age --version
 
