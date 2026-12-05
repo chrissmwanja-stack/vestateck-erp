@@ -27,6 +27,7 @@ import {
   GroupsOutlined,
   GavelOutlined,
   ParkOutlined,
+  ShieldOutlined,
 } from '@mui/icons-material';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../lib/authContext';
@@ -48,6 +49,7 @@ const MODULES = [
   { label: 'Human Resources', icon: GroupsOutlined },
   { label: 'Legal & Compliance', icon: GavelOutlined },
   { label: 'Sustainability', icon: ParkOutlined },
+  { label: 'Insurance', icon: ShieldOutlined },
 ];
 
 export default function LoginPage() {
@@ -179,7 +181,7 @@ export default function LoginPage() {
             position: 'relative',
             px: { xs: 3, md: 5 },
             py: { xs: 4, md: 6 },
-            background: 'linear-gradient(155deg, #0A2530 0%, #123B44 62%, #1B5560 100%)',
+            background: 'linear-gradient(155deg, #0A2530 0%, #123B44 50%, #1B6A71 100%)',
             color: '#fff',
             display: 'flex',
             flexDirection: 'column',
@@ -203,6 +205,17 @@ export default function LoginPage() {
             }}
           />
 
+          {/* soft ochre glow, top right */}
+          <Box
+            aria-hidden
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              background: 'radial-gradient(circle at 88% 6%, rgba(224,179,104,0.18) 0%, transparent 48%)',
+              pointerEvents: 'none',
+            }}
+          />
+
           <Box sx={{ position: 'relative' }}>
             <Typography
               variant="overline"
@@ -213,6 +226,7 @@ export default function LoginPage() {
             <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: -0.5, lineHeight: 1.15, mt: 0.5 }}>
               VestaPortal
             </Typography>
+            <Box sx={{ width: 44, height: 3, borderRadius: 2, bgcolor: '#E0B368', mt: 1.5 }} />
             {!isCompact && (
               <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.72)', mt: 1.5, maxWidth: 320 }}>
                 One workspace for procurement, finance, approvals, and every team that keeps the
@@ -233,13 +247,13 @@ export default function LoginPage() {
                     px: 1.25,
                     py: 0.75,
                     borderRadius: 2,
-                    bgcolor: 'rgba(255,255,255,0.07)',
-                    border: '1px solid rgba(255,255,255,0.14)',
+                    bgcolor: 'rgba(255,255,255,0.12)',
+                    border: '1px solid rgba(255,255,255,0.25)',
                     transform: i % 2 === 1 ? 'translateY(6px)' : 'none',
                   }}
                 >
-                  <Icon sx={{ fontSize: 16, color: '#E0B368' }} />
-                  <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.88)', fontWeight: 500 }}>
+                  <Icon sx={{ fontSize: 16, color: '#F0C477' }} />
+                  <Typography variant="caption" sx={{ color: '#FFFFFF', fontWeight: 500 }}>
                     {label}
                   </Typography>
                 </Box>
