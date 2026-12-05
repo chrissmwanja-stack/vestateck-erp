@@ -148,6 +148,26 @@ reconstruction, not the original — see its own header note).
     triggers"). So to extend a trigger function, rewrite it as one function with
     `create or replace`; do not wrap a renamed copy of the original.
 
+13. **New functions are closed to clients by default; open them on purpose.**
+    Since `20261205150000`, a function created in `public` has `EXECUTE` for
+    `postgres` and `service_role` only. If the web app calls it through
+    `.rpc()`, or an RLS policy, a view or a `SECURITY INVOKER` function calls it
+    as the signed-in user, put this in the **same migration**:
+
+    ```sql
+    grant execute on function public.<name>(<arg types>) to authenticated;
+    ```
+
+    A helper called only from `SECURITY DEFINER` functions needs nothing, and
+    that is the point: it stays closed. `create or replace function` keeps the
+    grants of the function it replaces, but `drop function` followed by
+    `create function` makes a new function, so grant again. Grant to `anon` only
+    for a call that must work before sign-in (`get_platform_branding`,
+    `health_check` are the existing cases). A missing grant shows up as
+    `permission denied for function` in the e2e job, not in the SQL jobs.
+    `supabase/tests/test_default_execute_not_client_callable.sql` checks the
+    default.
+
 ## Checklist for every new migration
 
 The rules above say what goes into a migration. This is the order to work in
