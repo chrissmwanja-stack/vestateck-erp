@@ -254,7 +254,7 @@ schedule (see `20261029053936` and `20261106120000`).
 `supabase/seed.sql` section 6 creates Pearl Risk Brokers Ltd (UAT), a fictional insurance
 brokerage with a full chart of accounts, users, bank accounts, insurers, clients, bound and
 draft policies, and a claim. It is built with the app's own RPCs and is local only; the
-logins use the public `Tester123` password. Sign in as `ins.manager@test.local` to walk
+logins have no committed password: run `scripts/set-local-test-password.ps1` (or `.sh`) to set a throwaway one. Sign in as `ins.manager@test.local` to walk
 through the insurance flows.
 
 ## Known issues
