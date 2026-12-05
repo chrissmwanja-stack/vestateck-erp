@@ -206,6 +206,25 @@ begin
 end $$;
 
 /**
+ * Month-relative dates. This test models "this month" and "next month" (a share
+ * paid in the month it accrued, one paid the month after, one return per month).
+ * It used to hard-code November/December 2026, which only made those the current
+ * and next month until 30 November 2026: from 1 December the "current month"
+ * return missed the share paid on the old date and §14 failed. mday(0, d) is day d
+ * of the current month, mday(1, d) of the next; mlast(n) is that month's last day.
+ */
+create or replace function pg_temp.mday(p_month_offset int, p_day int) returns date
+language sql stable as $$
+  select (date_trunc('month', current_date) + make_interval(months => p_month_offset)
+          + make_interval(days => p_day - 1))::date
+$$;
+create or replace function pg_temp.mlast(p_month_offset int) returns date
+language sql stable as $$
+  select (date_trunc('month', current_date) + make_interval(months => p_month_offset + 1)
+          - interval '1 day')::date
+$$;
+
+/**
  * The whole journey: prepare (maker), approve (checker), release. Returns the
  * release jsonb, so a caller asserting on the payment figures gets the same shape
  * ins_agent_commission_pay used to return.
@@ -1006,7 +1025,7 @@ begin
     perform pg_temp.jwt(mgr); set local role authenticated;
     perform public.ins_agent_commission_mark_eligible(v_pol10e.id);
     reset role;
-    v_pay10e := pg_temp.pay_via_checker(v_acc10e.id, v_opbank, date '2026-11-18', mgr, admin2,
+    v_pay10e := pg_temp.pay_via_checker(v_acc10e.id, v_opbank, pg_temp.mday(0, 18), mgr, admin2,
                                         'paid after the boundary');
 
     perform pg_temp.assert((v_pay10e ->> 'wht_amount')::numeric = 30000,
@@ -1017,10 +1036,10 @@ begin
     perform pg_temp.assert(
       (select wht_is_final from ins_agent_commission_accruals where id = v_acc10e.id),
       '§10e and it is FINAL, because finality is decided by the payment date and not the inception date');
-    perform pg_temp.assert((v_pay10e ->> 'wht_on')::date = date '2026-11-18',
+    perform pg_temp.assert((v_pay10e ->> 'wht_on')::date = pg_temp.mday(0, 18),
       '§10e the date used to resolve it is recorded on the payment, so the figure can be tied to a law');
     perform pg_temp.assert(
-      (select wht_is_final and wht_rate_pct = 10 and wht_parameter_ref is not null and paid_on = date '2026-11-18'
+      (select wht_is_final and wht_rate_pct = 10 and wht_parameter_ref is not null and paid_on = pg_temp.mday(0, 18)
          from ins_agent_commission_accruals where id = v_acc10e.id),
       '§10e the accrual now carries the character, the rate, the parameter it came from, and the payment date');
   end;
@@ -1576,16 +1595,16 @@ begin
     perform pg_temp.jwt(mgr); set local role authenticated;
     perform public.ins_agent_commission_mark_eligible(v_pol14c.id);
     reset role;
-    perform pg_temp.pay_via_checker(v_acc14c.id, v_opbank, date '2026-12-10', mgr, admin2,
+    perform pg_temp.pay_via_checker(v_acc14c.id, v_opbank, pg_temp.mday(1, 10), mgr, admin2,
                                     'paid in December');
 
     perform pg_temp.assert(
-      (select paid_on from ins_agent_commission_accruals where id = v_acc14c.id) = date '2026-12-10',
+      (select paid_on from ins_agent_commission_accruals where id = v_acc14c.id) = pg_temp.mday(1, 10),
       '§14c the payment date is stored as the DATE PAID, not the date the row was written');
 
     -- December's return must carry it.
     perform pg_temp.jwt(mgr); set local role authenticated;
-    v_dec := public.ins_wht_prepare_remittance(date '2026-12-01', date '2026-12-31', 'UGX');
+    v_dec := public.ins_wht_prepare_remittance(pg_temp.mday(1, 1), pg_temp.mlast(1), 'UGX');
     reset role;
     perform pg_temp.assert(v_dec ->> 'prepared' is not null,
       format('§14c December prepares a return (%s)', v_dec::text));
@@ -1884,7 +1903,7 @@ begin
       -- A paid share must name the rate, its character AND the parameter row they
       -- came from, so the tax can be traced to a decision rather than a decimal.
       (ta, v_pol_exp, v_sub, 'pct_of_broker_commission', 1000, 111.11, 11.11, 100.00,
-       'USD', 'paid', now(), date '2026-11-18', 10, true,
+       'USD', 'paid', now(), pg_temp.mday(0, 18), 10, true,
        (select id from public.regulatory_parameters
          where tenant_id = ta and parameter_key = 'tax.wht_agent_commission_percent'
          order by effective_from limit 1))
@@ -1918,7 +1937,7 @@ begin
     -- A return in one currency cannot claim the other currency's tax, or URA is
     -- paid shillings for a dollar liability.
     perform pg_temp.jwt(mgr); set local role authenticated;
-    v_ret := public.ins_wht_prepare_remittance(date '2026-11-01', date '2026-11-30', 'USD');
+    v_ret := public.ins_wht_prepare_remittance(pg_temp.mday(0, 1), pg_temp.mlast(0), 'USD');
     reset role;
     perform pg_temp.assert((v_ret ->> 'amount')::numeric = 11.11,
       format('§19 a USD return claims only the USD tax (got %s)', v_ret -> 'amount'));
@@ -1995,15 +2014,15 @@ begin
     -- (c) dated by payment. §14c accrued in November and was paid in December.
     select x.id, x.created_at::date into v_acc, v_created
       from public.ins_agent_commission_accruals x
-     where x.tenant_id = ta and x.paid_on = date '2026-12-10' limit 1;
+     where x.tenant_id = ta and x.paid_on = pg_temp.mday(1, 10) limit 1;
     perform pg_temp.assert(v_acc is not null, '§20 the December-paid share exists');
 
     v_st_nov := public.ins_agent_commission_statement(
       (select intermediary_id from public.ins_agent_commission_accruals where id = v_acc),
-      date '2026-11-01', date '2026-11-30');
+      pg_temp.mday(0, 1), pg_temp.mlast(0));
     v_st_dec := public.ins_agent_commission_statement(
       (select intermediary_id from public.ins_agent_commission_accruals where id = v_acc),
-      date '2026-12-01', date '2026-12-31');
+      pg_temp.mday(1, 1), pg_temp.mlast(1));
 
     perform pg_temp.assert(
       exists (select 1 from jsonb_array_elements(v_st_dec -> 'lines') as elem
@@ -2022,14 +2041,14 @@ begin
         select coalesce(sum(gross_amount), 0) from public.ins_agent_commission_accruals
          where tenant_id = ta and status <> 'reversed'
            and intermediary_id = (select intermediary_id from public.ins_agent_commission_accruals where id = v_acc)
-           and coalesce(paid_on, created_at::date) between date '2026-12-01' and date '2026-12-31'),
+           and coalesce(paid_on, created_at::date) between pg_temp.mday(1, 1) and pg_temp.mlast(1)),
       format('§20 the December statement total follows the payment date (%s)',
              v_st_dec ->> 'gross_commission'));
     perform pg_temp.assert((v_st_nov ->> 'gross_commission')::numeric = (
         select coalesce(sum(gross_amount), 0) from public.ins_agent_commission_accruals
          where tenant_id = ta and status <> 'reversed'
            and intermediary_id = (select intermediary_id from public.ins_agent_commission_accruals where id = v_acc)
-           and coalesce(paid_on, created_at::date) between date '2026-11-01' and date '2026-11-30'),
+           and coalesce(paid_on, created_at::date) between pg_temp.mday(0, 1) and pg_temp.mlast(0)),
       format('§20 and so does the November one (%s)', v_st_nov ->> 'gross_commission'));
 
     -- A reversed share must be out of both the window and the totals. §16 left
