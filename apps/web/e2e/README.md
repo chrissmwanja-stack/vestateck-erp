@@ -102,8 +102,9 @@ npx playwright install --with-deps chromium
    **stop it first** — Playwright will otherwise reuse that already-running
    instance (started with whatever `.env` said at the time) instead of
    booting a fresh one with `.env.e2e` applied.
-2. **Seeded @test.local accounts**, all with password `Tester123` unless
-   overridden (see `e2e/utils/auth.ts`):
+2. **Seeded @test.local accounts**, which have **no committed password**. Run
+   `scripts/set-local-test-password.ps1` (or `.sh`), then export the same value as
+   `E2E_DEFAULT_PASSWORD` (per-account overrides: see `e2e/utils/auth.ts`):
    `cce@test.local`, `cost.control@test.local`,
    `procurement.offer@test.local`, `procurement@test.local`,
    `finance@test.local`, `hr@test.local`, `pm@test.local`,

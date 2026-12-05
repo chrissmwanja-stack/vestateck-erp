@@ -14,14 +14,16 @@ reconstruction, not the original — see its own header note).
 
 2. **No plaintext or near-plaintext passwords committed anywhere**,
    including inside `extensions.crypt('literal', ...)` calls. If a
-   migration or seed file needs a demo login, the convention in this
-   repo is `Tester123` for every account, documented once in
-   `seed.sql`'s header comment -- do not repeat the literal string in
-   new files; reference the existing convention instead. That
-   convention only stays safe if `seed.sql` never runs against the
-   linked/remote project -- see the warning at the top of that file
-   before running `supabase db reset` with `--linked`, or hand-running
-   it via psql/Studio.
+   migration or seed file needs a demo login, seed it with a random hash
+   (`extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf'))`)
+   and let `scripts/set-local-test-password.{sh,ps1}` set a throwaway
+   password on the local stack afterwards. Never commit a shared test
+   password: it ends up in git history for good, and a public password
+   on an account that exists in production is a standing backdoor.
+   `seed.sql` must still never run against the linked/remote project --
+   see the warning at the top of that file before running
+   `supabase db reset` with `--linked`, or hand-running it via
+   psql/Studio.
 
 3. **No dashboard-only SQL.** If you run something in the Supabase
    Studio SQL editor, Table Editor, or Auth panel that changes schema

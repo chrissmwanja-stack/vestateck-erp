@@ -18,7 +18,10 @@
 -- demo/seed data from now on. Nothing here should ever be duplicated into
 -- a migration again (see MIGRATION_POLICY.md, rule 2).
 --
--- Password for every account below: Tester123
+-- Passwords: every account below is seeded with a random, unusable password.
+-- Nothing here is a usable credential. To log in locally or in e2e, set a
+-- throwaway password afterwards with scripts/set-local-test-password.ps1
+-- (Windows) or scripts/set-local-test-password.sh (CI / bash).
 --
 -- Every auth.users insert below explicitly sets email_change,
 -- email_change_token_new, email_change_token_current, phone_change,
@@ -261,15 +264,15 @@ begin
       phone_change, phone_change_token, reauthentication_token
     ) values
     ('00000000-0000-0000-0000-000000000000', v_cost_control_user_id, 'authenticated', 'authenticated',
-     'cost.control@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'cost.control@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      '2026-07-30 11:30:48.602762+00', '{"provider":"email","providers":["email"]}', '{}',
      '2026-07-30 11:30:48.602762+00', '2026-07-30 11:30:48.602762+00', '', '', '', '', '', '', '', ''),
     ('00000000-0000-0000-0000-000000000000', v_finance_user_id, 'authenticated', 'authenticated',
-     'finance@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'finance@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      '2026-07-30 11:30:48.602762+00', '{"provider":"email","providers":["email"]}', '{}',
      '2026-07-30 11:30:48.602762+00', '2026-07-30 11:30:48.602762+00', '', '', '', '', '', '', '', ''),
     ('00000000-0000-0000-0000-000000000000', v_procurement_user_id, 'authenticated', 'authenticated',
-     'procurement@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'procurement@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      '2026-07-30 11:30:48.602762+00', '{"provider":"email","providers":["email"]}', '{}',
      '2026-07-30 11:30:48.602762+00', '2026-07-30 11:30:48.602762+00', '', '', '', '', '', '', '', '');
   end if;
@@ -314,7 +317,7 @@ begin
       phone_change, phone_change_token, reauthentication_token
     ) values (
       '00000000-0000-0000-0000-000000000000', v_cce_user_id, 'authenticated', 'authenticated',
-      'cce@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+      'cce@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
       '2026-07-30 15:03:09.838892+00', '{"provider":"email","providers":["email"]}', '{}',
       '2026-07-30 15:03:09.838892+00', '2026-07-30 15:03:09.838892+00', '', '', '', '', '', '', '', ''
     );
@@ -340,7 +343,7 @@ begin
       phone_change, phone_change_token, reauthentication_token
     ) values (
       '00000000-0000-0000-0000-000000000000', v_proc_offer_user_id, 'authenticated', 'authenticated',
-      'procurement.offer@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+      'procurement.offer@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
       '2026-07-30 15:03:09.838892+00', '{"provider":"email","providers":["email"]}', '{}',
       '2026-07-30 15:03:09.838892+00', '2026-07-30 15:03:09.838892+00', '', '', '', '', '', '', '', ''
     );
@@ -371,11 +374,11 @@ begin
       phone_change, phone_change_token, reauthentication_token
     ) values
     ('00000000-0000-0000-0000-000000000000', v_it_user_id, 'authenticated', 'authenticated',
-     'it@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'it@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      '2026-08-06 14:39:37.733784+00', '{"provider":"email","providers":["email"]}', '{}',
      '2026-08-06 14:39:37.733784+00', '2026-08-06 14:39:37.733784+00', '', '', '', '', '', '', '', ''),
     ('00000000-0000-0000-0000-000000000000', v_hr_user_id, 'authenticated', 'authenticated',
-     'hr@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'hr@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      '2026-08-06 14:39:37.733784+00', '{"provider":"email","providers":["email"]}', '{}',
      '2026-08-06 14:39:37.733784+00', '2026-08-06 14:39:37.733784+00', '', '', '', '', '', '', '', '');
   end if;
@@ -473,10 +476,10 @@ begin
       phone_change, phone_change_token, reauthentication_token
     ) values
     ('00000000-0000-0000-0000-000000000000', v_pmo_user_id, 'authenticated', 'authenticated',
-     'pmo@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'pmo@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '', '', '', ''),
     ('00000000-0000-0000-0000-000000000000', v_machine_user_id, 'authenticated', 'authenticated',
-     'machine.ops@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'machine.ops@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '', '', '', '');
   end if;
 
@@ -535,7 +538,7 @@ begin
       phone_change, phone_change_token, reauthentication_token
     ) values (
       '00000000-0000-0000-0000-000000000000', v_gm_user_id, 'authenticated', 'authenticated',
-      'gm@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+      'gm@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
       now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '', '', '', ''
     );
   end if;
@@ -558,7 +561,7 @@ begin
       phone_change, phone_change_token, reauthentication_token
     ) values (
       '00000000-0000-0000-0000-000000000000', v_pm_user_id, 'authenticated', 'authenticated',
-      'pm@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+      'pm@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
       now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '', '', '', ''
     );
   end if;
@@ -629,7 +632,7 @@ begin
       phone_change, phone_change_token, reauthentication_token
     ) values (
       '00000000-0000-0000-0000-000000000000', v_bd_user_id, 'authenticated', 'authenticated',
-      'bd@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+      'bd@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
       now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '', '', '', ''
     );
   end if;
@@ -708,7 +711,7 @@ begin
       phone_change, phone_change_token, reauthentication_token
     ) values (
       '00000000-0000-0000-0000-000000000000', v_cadmin_id, 'authenticated', 'authenticated',
-      'company.admin@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+      'company.admin@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
       now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '', '', '', ''
     );
   end if;
@@ -727,7 +730,7 @@ end $$;
 --    bank accounts, insurers, clients and policies are created through the
 --    same RPCs the app uses, so the data passes the real guards and posting.
 --
---    LOCAL ONLY, like the rest of this file. Logins use the Tester123 password.
+--    LOCAL ONLY, like the rest of this file. Logins need scripts/set-local-test-password first.
 --    Idempotent: skipped when the tenant already exists. Skipped with a notice
 --    when no platform admin is set (apply_template needs one).
 -- ============================================================================
@@ -768,7 +771,7 @@ begin
   perform apply_template(v_t, 'insurance', 'fill', 'UAT seed: fictional insurance brokerage');
   reset role;
 
-  -- 2. Users. Same auth shape as the roster above; Tester123 for all.
+  -- 2. Users. Same auth shape as the roster above; random unusable password for all.
   insert into auth.users (
     instance_id, id, aud, role, email, encrypted_password,
     email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
@@ -777,7 +780,7 @@ begin
     phone_change, phone_change_token, reauthentication_token
   )
   select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated',
-         u.email, extensions.crypt('Tester123', extensions.gen_salt('bf')),
+         u.email, extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
          '2026-10-16 00:00:00+00', '{"provider":"email","providers":["email"]}', '{}',
          '2026-10-16 00:00:00+00', '2026-10-16 00:00:00+00', '', '', '', '', '', '', '', ''
   from (values

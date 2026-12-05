@@ -62,7 +62,7 @@ begin
     created_at, updated_at, confirmation_token, recovery_token
   )
   select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated',
-         'opr-' || u.id || '@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+         'opr-' || u.id || '@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
          now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', ''
   from (values (v_one), (v_two)) as u(id);
 

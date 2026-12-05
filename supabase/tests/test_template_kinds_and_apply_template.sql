@@ -63,7 +63,7 @@ begin
   )
   select
     '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated',
-    u.handle || '@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+    u.handle || '@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
     now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', now()
   from (values (v_admin, 'tpl-admin'), (v_user, 'tpl-user'), (v_cadm, 'tpl-cadm')) as u(id, handle);
 

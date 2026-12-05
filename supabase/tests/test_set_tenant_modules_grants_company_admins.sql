@@ -39,7 +39,7 @@ begin
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
     raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, last_sign_in_at)
   select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated',
-    u.handle || '@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+    u.handle || '@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
     now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', now()
   from (values (v_admin, 'stm-admin'), (v_ca, 'stm-ca'), (v_member, 'stm-member'), (v_ca_b, 'stm-ca-b')) as u(id, handle);
 
