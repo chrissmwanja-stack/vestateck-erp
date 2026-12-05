@@ -218,13 +218,13 @@ begin
   -- -------------------------------------------------------------------
   -- §2 and §5 a billed rate cannot be edited, and the policy keeps its snapshot
   -- -------------------------------------------------------------------
-  perform pg_temp.jwt(admin_a);
-  set local role authenticated;
+  -- ins_price_charges is an internal helper: EXECUTE is revoked from clients
+  -- (20261205120000), so it is called as the owner, exactly as the SECURITY
+  -- DEFINER bind path does. The tenant is the explicit argument.
   perform pg_temp.assert(
     exists (select 1 from ins_price_charges(ta, 5000000, 4500000, 500000, 'MOTOR', 'UGX', current_date)
              where code = 'A_POLICY_FEE' and amount = 10000),
     '§5 company A''s own fee prices for company A');
-  reset role;
 
   -- Bill the training levy on a policy charge, then try to change the rate.
   -- ins_policy_charges carries a SELECT policy only: charges are written by the
@@ -251,10 +251,11 @@ begin
               10, 500000, 4500000, 'draft', admin_a)
       returning id into v_policy;
 
+    reset role;
+    -- internal helper, owner-only since 20261205120000
     select snapshot into v_snapshot from ins_price_charges(ta, 5000000, 4500000, 500000, 'CHG', 'UGX', current_date)
       where code = 'UG_INSURANCE_TRAINING_LEVY';
 
-    reset role;
     insert into ins_policy_charges
       (tenant_id, policy_id, kind, description, amount, recipient_mode, vat_mode, reviewed,
        catalogue_id, charge_class, catalogue_version, collector, recipient_name, payable_role,
