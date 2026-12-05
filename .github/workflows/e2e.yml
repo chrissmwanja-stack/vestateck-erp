@@ -49,6 +49,17 @@ jobs:
       - name: Start local Supabase (migrations + seed)
         run: bash scripts/ci-supabase-start.sh
 
+      # seed.sql seeds random, unusable passwords (nothing usable is committed).
+      # Generate a throwaway password for this run, apply it to the local
+      # stack's @test.local accounts, and hand it to Playwright via env.
+      - name: Set a throwaway password on the seeded test accounts
+        shell: bash
+        run: |
+          PW="$(openssl rand -hex 16)"
+          echo "::add-mask::$PW"
+          echo "E2E_DEFAULT_PASSWORD=$PW" >> "$GITHUB_ENV"
+          E2E_DEFAULT_PASSWORD="$PW" bash scripts/set-local-test-password.sh
+
       # The web app under test needs apps/web/.env to point at this
       # freshly-started stack. Playwright's global-setup prints the URL
       # at run start, which doubles as CI self-documentation in logs.

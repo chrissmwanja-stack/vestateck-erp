@@ -9,7 +9,7 @@
 -- surfacing later in the history.
 --
 -- This file is already applied on the live DB and won't be re-run there;
--- this addition only affects fresh replays. Test password: Tester123
+-- this addition only affects fresh replays. Test passwords: random hashes, none committed (see seed.sql header)
 
 do $$
 begin
@@ -20,11 +20,11 @@ begin
       created_at, updated_at, confirmation_token, recovery_token
     ) values
     ('00000000-0000-0000-0000-000000000000', 'c50dcbbf-78af-4582-b215-499f83ea47f0', 'authenticated', 'authenticated',
-     'it@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'it@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      '2026-08-06 14:39:37.733784+00', '{"provider":"email","providers":["email"]}', '{}',
      '2026-08-06 14:39:37.733784+00', '2026-08-06 14:39:37.733784+00', '', ''),
     ('00000000-0000-0000-0000-000000000000', '53665127-5662-442b-bf63-92e930ff40ef', 'authenticated', 'authenticated',
-     'hr@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'hr@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      '2026-08-06 14:39:37.733784+00', '{"provider":"email","providers":["email"]}', '{}',
      '2026-08-06 14:39:37.733784+00', '2026-08-06 14:39:37.733784+00', '', '');
   end if;

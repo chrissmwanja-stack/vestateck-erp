@@ -320,7 +320,7 @@ update workflow_stages set next_stage_low_id = '00000000-0000-0000-0000-00000000
 -- Three original test accounts (auth.users + app_users), same "direct
 -- auth.users insert, no admin API" pattern as the later
 -- 20260730143728_seed_missing_stage_test_users.sql migration for the rest
--- of the roster. Test password for all: Tester123
+-- of the roster. Test passwords: random hashes, none committed (see seed.sql header)
 do $$
 declare
   v_tenant_id uuid := '00000000-0000-0000-0000-000000000001';
@@ -332,15 +332,15 @@ begin
       created_at, updated_at, confirmation_token, recovery_token
     ) values
     ('00000000-0000-0000-0000-000000000000', 'b93bd287-c359-44cc-a7a6-2dd1578b06ee', 'authenticated', 'authenticated',
-     'cost.control@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'cost.control@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      '2026-07-30 11:30:48.602762+00', '{"provider":"email","providers":["email"]}', '{}',
      '2026-07-30 11:30:48.602762+00', '2026-07-30 11:30:48.602762+00', '', ''),
     ('00000000-0000-0000-0000-000000000000', 'ed9cd87d-7649-486c-958b-36114271a0b2', 'authenticated', 'authenticated',
-     'finance@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'finance@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      '2026-07-30 11:30:48.602762+00', '{"provider":"email","providers":["email"]}', '{}',
      '2026-07-30 11:30:48.602762+00', '2026-07-30 11:30:48.602762+00', '', ''),
     ('00000000-0000-0000-0000-000000000000', '6cb314bb-c39e-40e2-aca9-446e12a1795f', 'authenticated', 'authenticated',
-     'procurement@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'procurement@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      '2026-07-30 11:30:48.602762+00', '{"provider":"email","providers":["email"]}', '{}',
      '2026-07-30 11:30:48.602762+00', '2026-07-30 11:30:48.602762+00', '', '');
   end if;

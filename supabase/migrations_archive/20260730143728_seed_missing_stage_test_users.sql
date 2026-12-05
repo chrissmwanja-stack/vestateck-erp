@@ -6,7 +6,7 @@
 -- user per stage, following the same pattern as the existing 3 test
 -- accounts (direct auth.users insert, no admin API).
 --
--- Test password for both: Tester123
+-- Test passwords: random hashes, none committed (see seed.sql header)
 --
 -- IDs pinned to what's actually live (833c98a7.../691b759e...) instead of
 -- gen_random_uuid(). The random version meant a fresh shadow replay could
@@ -33,7 +33,7 @@ begin
       created_at, updated_at, confirmation_token, recovery_token
     ) values (
       '00000000-0000-0000-0000-000000000000', v_cce_user_id, 'authenticated', 'authenticated',
-      'cce@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+      'cce@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
       '2026-07-30 15:03:09.838892+00', '{"provider":"email","providers":["email"]}', '{}',
       '2026-07-30 15:03:09.838892+00', '2026-07-30 15:03:09.838892+00', '', ''
     );
@@ -60,7 +60,7 @@ begin
       created_at, updated_at, confirmation_token, recovery_token
     ) values (
       '00000000-0000-0000-0000-000000000000', v_proc_user_id, 'authenticated', 'authenticated',
-      'procurement.offer@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+      'procurement.offer@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
       '2026-07-30 15:03:09.838892+00', '{"provider":"email","providers":["email"]}', '{}',
       '2026-07-30 15:03:09.838892+00', '2026-07-30 15:03:09.838892+00', '', ''
     );

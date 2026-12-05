@@ -20,7 +20,7 @@ declare v text; begin execute p_sql into v; return v; end $$;
 create temp table pg_temp.b_ids as select gen_random_uuid() as ta, gen_random_uuid() as mgr, gen_random_uuid() as adm;
 insert into tenants (id, name) select ta, 'Snap A' from pg_temp.b_ids;
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token)
-select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated','authenticated','b-'||u.id||'@t.local', extensions.crypt('Tester123', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}','{}',now(),now(),'',''
+select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated','authenticated','b-'||u.id||'@t.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}','{}',now(),now(),'',''
 from (select mgr as id from pg_temp.b_ids union all select adm from pg_temp.b_ids) u;
 -- Two company admins (is_tenant_admin()): one proposes, the other approves.
 insert into app_users (id, tenant_id, name, email, is_company_admin)

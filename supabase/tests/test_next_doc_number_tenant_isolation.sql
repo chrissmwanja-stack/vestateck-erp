@@ -57,12 +57,12 @@ begin
   ) values
   (
     '00000000-0000-0000-0000-000000000000', v_user_a, 'authenticated', 'authenticated',
-    'docno-test-' || v_user_a || '@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+    'docno-test-' || v_user_a || '@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
     now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', ''
   ),
   (
     '00000000-0000-0000-0000-000000000000', v_admin, 'authenticated', 'authenticated',
-    'docno-admin-' || v_admin || '@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+    'docno-admin-' || v_admin || '@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
     now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', ''
   );
 
