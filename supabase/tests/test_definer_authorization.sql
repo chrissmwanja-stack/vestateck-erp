@@ -41,7 +41,7 @@ begin
     created_at, updated_at, confirmation_token, recovery_token
   ) values (
     '00000000-0000-0000-0000-000000000000', v_user_a, 'authenticated', 'authenticated',
-    'authz-test-' || v_user_a || '@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+    'authz-test-' || v_user_a || '@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
     now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', ''
   );
   insert into app_users (id, tenant_id, name, email)

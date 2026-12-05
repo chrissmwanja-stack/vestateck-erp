@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { defaultPassword } from './utils/auth';
 
 // The app dates everything by the Africa/Kampala business day (src/lib/businessDate.ts), so the spec must too.
 const businessToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Kampala' }).format(new Date());
@@ -17,7 +18,7 @@ const businessToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa
  * real multi-sheet .xlsx for each scenario.
  *
  * Uses the seeded insurance accounts (seed.sql section: ins.manager@test.local
- * and ins.admin@test.local, password Tester123). Staging/commit/opening are
+ * and ins.admin@test.local; password from E2E_DEFAULT_PASSWORD). Staging/commit/opening are
  * manager-tier RPCs; approving a control-total difference must be done by
  * SOMEONE OTHER THAN THE UPLOADER (INS_IMPORT_CONTROL_OVERRIDE_SELF), which is
  * why the second scenario signs in twice.
@@ -27,12 +28,11 @@ const businessToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa
 
 const MANAGER = 'ins.manager@test.local';
 const ADMIN = 'ins.admin@test.local';
-const PASSWORD = 'Tester123';
 
 async function loginAs(page: Page, email: string) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(defaultPassword());
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible({ timeout: 15_000 });
 }

@@ -44,10 +44,10 @@ begin
     created_at, updated_at, confirmation_token, recovery_token
   ) values
     ('00000000-0000-0000-0000-000000000000', v_finance_user_id, 'authenticated', 'authenticated',
-     'bankrecon-fin-' || v_finance_user_id || '@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'bankrecon-fin-' || v_finance_user_id || '@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', ''),
     ('00000000-0000-0000-0000-000000000000', v_outsider_user_id, 'authenticated', 'authenticated',
-     'bankrecon-out-' || v_outsider_user_id || '@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')),
+     'bankrecon-out-' || v_outsider_user_id || '@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
      now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '');
 
   insert into app_users (id, tenant_id, name, email)

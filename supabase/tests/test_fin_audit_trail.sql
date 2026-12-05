@@ -73,7 +73,7 @@ begin
   )
   select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated',
          'aud-' || u.id || '@test.local',
-         extensions.crypt('Tester123', extensions.gen_salt('bf')),
+         extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
          now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', ''
   from (values (fin), (outsider), (finb)) as u(id);
 
@@ -180,7 +180,7 @@ begin
   ) values (
     '00000000-0000-0000-0000-000000000000', admin, 'authenticated', 'authenticated',
     'aud-' || admin || '@test.local',
-    extensions.crypt('Tester123', extensions.gen_salt('bf')),
+    extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')),
     now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', ''
   );
   insert into app_users (id, tenant_id, name, email, is_company_admin) values

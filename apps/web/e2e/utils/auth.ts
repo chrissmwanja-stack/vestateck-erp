@@ -1,9 +1,11 @@
 import { Page, expect } from '@playwright/test';
 
 /**
- * Seeded @test.local accounts from supabase/seed.sql. All share the
- * password Tester123 unless overridden per-account via env vars below
- * (useful if a target environment reseeds with different passwords).
+ * Seeded @test.local accounts from supabase/seed.sql. The seed sets random,
+ * unusable passwords, so the shared login password comes from the
+ * E2E_DEFAULT_PASSWORD env var (set on the local stack by
+ * scripts/set-local-test-password), optionally overridden per-account via
+ * E2E_PASSWORD_<KEY>.
  *
  * None of these are MFA-enrolled in the seed data, so the login helper
  * assumes the plain password → app flow and does not handle the TOTP
@@ -46,9 +48,21 @@ export const TEST_ACCOUNTS = {
 
 export type TestAccountKey = keyof typeof TEST_ACCOUNTS;
 
+/** Shared login password for the seeded accounts; never committed. */
+export function defaultPassword(): string {
+  const value = process.env.E2E_DEFAULT_PASSWORD;
+  if (!value) {
+    throw new Error(
+      'E2E_DEFAULT_PASSWORD is not set. Run scripts/set-local-test-password (.ps1 or .sh) ' +
+        'against the local stack and export the same value. See e2e/README.md.'
+    );
+  }
+  return value;
+}
+
 function passwordFor(key: TestAccountKey): string {
   const envOverride = process.env[`E2E_PASSWORD_${key.toUpperCase()}`];
-  return envOverride ?? process.env.E2E_DEFAULT_PASSWORD ?? 'Tester123';
+  return envOverride ?? defaultPassword();
 }
 
 /** Logs in as a seeded test account and waits for the app shell to load. */

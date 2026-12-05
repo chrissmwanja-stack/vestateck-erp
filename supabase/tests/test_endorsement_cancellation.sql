@@ -164,7 +164,7 @@ begin
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
     raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token)
   select '00000000-0000-0000-0000-000000000000', x.id, 'authenticated', 'authenticated',
-         'e4-' || x.id || '@test.local', extensions.crypt('Tester123', extensions.gen_salt('bf')), now(),
+         'e4-' || x.id || '@test.local', extensions.crypt(gen_random_uuid()::text, extensions.gen_salt('bf')), now(),
          '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', ''
     from (values (mgr), (fin1), (fin2), (mem), (ub)) as x(id);
   insert into app_users (id, tenant_id, name, email) values
