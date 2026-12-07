@@ -89,6 +89,8 @@ umask 077
 # PRIVATE_DIR must be a private directory outside the repository.
 : "${PRIVATE_DIR:?Set an existing private output directory}"
 node scripts/verify-local-restore.mjs manifest "$PRIVATE_DIR/source.json"
+# Separate, PRIVATE catalog baseline. Capture is not security approval.
+node scripts/verify-local-restore.mjs security-manifest "$PRIVATE_DIR/security.json"
 pg_dump --format=custom --no-owner --no-privileges \
   --schema=public --schema=auth --schema=storage \
   --file="$PRIVATE_DIR/synthetic.dump"
@@ -107,27 +109,41 @@ psql -X -v ON_ERROR_STOP=1 -c 'create schema extensions;
 node scripts/verify-local-restore.mjs restore \
   "$PRIVATE_DIR/synthetic.dump" "$PRIVATE_DIR/source.json" \
   "$PRIVATE_DIR/result.json" --trusted-archive
+# Data success alone does not approve recovery. A mismatch here returns nonzero:
+node scripts/verify-local-restore.mjs audit-security \
+  "$PRIVATE_DIR/security.json" "$PRIVATE_DIR/security-result.json"
 ```
 
 The restore uses `--single-transaction --exit-on-error` and compares all table
-content fingerprints and counts in public/auth/storage, with posted-journal base
-balance, cross-tenant journal-line, orphan app-user and invalid-index checks.
+content fingerprints and counts in public/auth/storage, sequence state/definitions
+(including last_value and is_called, bigint-safe), posted-journal base balance,
+cross-tenant journal-line, orphan app-user and invalid-index checks. Content
+manifest format 2 is required; regenerate older manifests from the idle source.
 A failed restore rolls back the archive transaction. A failed post-restore
 comparison leaves the disposable database for diagnosis but writes no success
 record. Evidence output must use a new filename; stale records are not overwritten.
 Large datasets may need a streaming verifier instead of the local ordered hash
 aggregation. Content fingerprints are operational checksums, not authenticity
-proof. This tool does **not** verify owners/ACLs, sequence state, storage object
-bytes, project settings/secrets, login or production RPO/RTO. In particular the
-backup workflow intentionally excludes ACLs/owners; restoring its schema is not a
-verified security configuration. Reconcile those from reviewed migration/config
-sources and test effective permissions before allowing any user access.
+proof. The separate read-only `audit-security` mode compares owners/ACLs, default
+grants, effective client privileges, RLS policies, function/trigger/constraint
+security state and role context to the supplied baseline. It does not approve the
+baseline or change grants. A mismatch produces a FAIL result and a nonzero exit;
+it must not be dismissed just because data matched. Definition fingerprints can
+also flag equivalent PostgreSQL reparse/formatting changes: review, do not blindly
+rebaseline. The tool still does **not** verify storage object bytes, actual secrets,
+login or production RPO/RTO. In particular the backup workflow intentionally
+excludes ACLs/owners; the local archive test passed data/sequence checks but FAILED
+its security comparison. Reconcile from reviewed migration/config sources and
+exercise allowed/denied permissions before allowing any user access. See
+[recovery-state verification](insurance-brokerage/RECOVERY_STATE_VERIFICATION.md)
+for coverage, limits, integration commands and the local-only connection guards.
 
 #### Recovery evidence record
 
 | Exercise | Source | Result | Timing / limitations |
 |---|---|---|---|
 | Local synthetic mechanics, this hardening review | Locally generated archive of committed financial-test fixtures, no production backup | PASS: 253 tables, 5,850 rows, 246 posted journals; all content fingerprints/counts matched; zero unbalanced posted entries, cross-tenant lines, orphan app users or invalid indexes. Truncated-archive and wrong-manifest negative checks refused success | About 8.3 seconds for restore + content checks only; not an RTO. See `insurance-brokerage/FINANCIAL_RECOVERY_EVIDENCE.md` |
+| Follow-up content + sequence + separate security audit | New local archive with the same synthetic financial rows | Content/sequence PASS (253 tables, 5,850 rows, 246 posted journals, 1 sequence); security comparison FAIL, correctly exposing omitted owners/ACLs/defaults and flagging one CHECK-expression representation difference | About 15 seconds for restore + content/sequence checks; not an RTO. 10 local integration scenarios and 19 pre-connection safety tests passed; see `insurance-brokerage/RECOVERY_STATE_VERIFICATION.md` |
 | Actual encrypted off-site recovery + staging exercise (E6) | Not supplied/retrieved in this review | **OPEN** | No evidence of bucket retrieval, key availability, storage-byte restoration, effective ACL recovery, login, measured RPO/RTO or independent sign-off |
 
 ### Recovering production from a backup — controlled plan, not a one-line command

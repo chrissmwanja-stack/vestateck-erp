@@ -109,3 +109,14 @@ fresh 170-file SQL pass, and a synthetic restore/content-verification drill.
 This adds local changes beyond the original 166-file ZIP/patch; those original
 downloads are historical snapshots and do not include this follow-up. No push,
 deployment, live change, MFA behavior change or new professional/UAT approval.
+
+## Recovery-state verification follow-up
+
+`insurance-brokerage/RECOVERY_STATE_VERIFICATION.md` records the subsequent
+local tool-only pass: sequence-aware content manifests, read-only security
+baseline comparison, 10 real PostgreSQL scenarios and 19 no-database guard tests.
+No application migration or MFA behavior changed in that pass. The generated-type
+format fix was already made separately; the user reports its CI issue resolved.
+A matching synthetic restore still fails its security comparison, so real off-site
+recovery and independent acceptance remain open. Earlier ZIP/patch files remain
+snapshots of earlier work, not automatically updated downloads.

@@ -17,6 +17,10 @@ and the limited synthetic restore drill. This is not a full Supabase CI run,
 professional sign-off or independent UI UAT. **E6 and supplementary E15–E26 remain
 Open**; the evidence matrix records what is exercised and what still needs proof.
 Owner-confirmed requirements are not reopened by these outstanding evidence gates.
+The [recovery-state follow-up](RECOVERY_STATE_VERIFICATION.md) adds sequence and
+security-baseline checks (10 local integration scenarios; 19 connection-safety
+tests). Data-matching archives still fail the independent permissions comparison;
+this does not close E6 or add a professional/UAT approval.
 
 ## Rules
 

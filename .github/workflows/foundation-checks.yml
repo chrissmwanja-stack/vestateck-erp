@@ -441,7 +441,7 @@ jobs:
             sleep 1
           done
           [ "$n" = "0" ] || { echo "::error::$n sessions still hold postgres open"; p -c "select pid, usename, application_name, backend_type from pg_stat_activity where datname = 'postgres';"; exit 1; }
-          for d in premium_cash_test coinsurance_cash_test onboarding_invitation_test accountant_pack_transfer_test; do
+          for d in premium_cash_test coinsurance_cash_test onboarding_invitation_test accountant_pack_transfer_test recovery_state_restore_test; do
             p -c "drop database if exists $d;"
             p -c "create database $d template postgres;"
           done
@@ -467,3 +467,13 @@ jobs:
           PGPORT: '54322'
           PGDATABASE: onboarding_invitation_test
         run: node scripts/test-invitation-concurrency.mjs
+
+
+      - name: Recovery content, sequence and permission-drift regressions
+        env:
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: '54322'
+          PGDATABASE: recovery_state_restore_test
+        run: node scripts/test-recovery-state.mjs

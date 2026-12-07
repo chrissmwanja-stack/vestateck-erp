@@ -15,7 +15,7 @@ assert(!process.env.PGSERVICE && !process.env.PGSERVICEFILE, 'PGSERVICE override
 assert(!process.env.PGHOSTADDR, 'PGHOSTADDR overrides are not allowed');
 assert(!process.env.PGDATABASE?.includes('://'), 'Use an explicit local database name, not a URL');
 assert(/^[a-z0-9_]+_cash_test$/.test(process.env.PGDATABASE ?? ''), 'PGDATABASE must name a disposable *_cash_test database');
-assert(host === '' || host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.startsWith('/'), 'Only local PostgreSQL is allowed');
+assert(host === '' || host === 'localhost' || host === '127.0.0.1' || host === '::1' || (host.startsWith('/') && !host.includes(',')), 'Only local PostgreSQL is allowed');
 const args = ['-XqAt', '-v', 'ON_ERROR_STOP=1'];
 const sql = (statement: string): string => {
   const p = spawnSync('psql', args, {

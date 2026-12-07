@@ -1,5 +1,11 @@
 # Financial controls and recovery — local engineering evidence
 
+> **Subsequent tool-only follow-up:** [Recovery-state verification](RECOVERY_STATE_VERIFICATION.md)
+> adds sequence checks and a separate read-only permissions baseline audit. The
+> exclusions/results below describe the earlier drill, not the new tool's complete
+> coverage. Content can pass while security fails; E6 remains open.
+
+
 **Scope:** next non-MFA hardening pass on `fix/non-mfa-security-hardening`, base `77af668`. No commits, pushes, deployments or live database changes. No new accounting-policy, legal, UAT or production approval is asserted.
 
 Review-session date is 5 December 2026 in the user context. Raw sandbox evidence timestamps use its own clock (7 December); do not use those host timestamps as a signed approval date or a production recovery-time measurement.
