@@ -10,6 +10,7 @@
 -- EXCEPTION is a real assertion failure.
 \set ON_ERROR_STOP on
 begin;
+\ir support/session_helper_privileges.sql
 
 create function pg_temp.expect_error(p_sql text, p_needle text, p_label text)
 returns void language plpgsql as $$

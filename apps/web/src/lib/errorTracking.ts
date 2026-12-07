@@ -1,3 +1,5 @@
+import { redactTelemetry, telemetryUrl } from '@erp-platform/shared';
+
 // Client-side error tracking (gap #3).
 //
 // Dependency-free: unhandled errors and promise rejections are POSTed to
@@ -20,13 +22,13 @@ let installed = false;
 export function reportError(error: unknown, extra?: Record<string, unknown>) {
   try {
     const err = error instanceof Error ? error : new Error(String(error));
-    const body: ErrorReport & { extra?: Record<string, unknown> } = {
-      message: err.message,
-      stack: err.stack,
-      url: window.location.href,
+    const body: ErrorReport & { extra?: unknown } = {
+      message: String(redactTelemetry(err.message)),
+      stack: err.stack ? String(redactTelemetry(err.stack)) : undefined,
+      url: telemetryUrl(window.location.href) ?? '[redacted-url]',
       userAgent: navigator.userAgent,
       at: new Date().toISOString(),
-      extra,
+      extra: redactTelemetry(extra),
     };
     void fetch('/api/client-errors', {
       method: 'POST',

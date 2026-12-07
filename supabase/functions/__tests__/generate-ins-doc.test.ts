@@ -315,17 +315,17 @@ describe('generate-ins-doc: storage and registration', () => {
   });
 });
 
-describe('generate-ins-doc: known gaps (flip to plain `it` when fixed)', () => {
+describe('generate-ins-doc: hardening regressions', () => {
   // A malformed body currently surfaces as a 500 with the JSON parser's message
   // because req.json() is not guarded. A client error should be a 400.
-  it.fails('400 for a malformed JSON body', async () => {
+  it('400 for a malformed JSON body', async () => {
     script();
     expect((await run(undefined, { rawBody: '{not json' })).status).toBe(400);
   });
 
   // The policy lookup runs before authorisation, so a caller with no insurance
   // access can tell which policy ids exist (404 vs 403). Authorise first.
-  it.fails('does not reveal whether a policy exists to a caller without insurance access', async () => {
+  it('does not reveal whether a policy exists to a caller without insurance access', async () => {
     script();
     fake.on('can_access_insurance.rpc', { data: false });
     fake.on('ins_policies.select', { data: null });
@@ -337,7 +337,7 @@ describe('generate-ins-doc: known gaps (flip to plain `it` when fixed)', () => {
   // and the registered file name loses everything before the last slash. The file
   // should always sit directly in the policy folder with a name that keeps the
   // whole policy number.
-  it.fails('keeps the document directly in the policy folder when the policy number contains slashes', async () => {
+  it('keeps the document directly in the policy folder when the policy number contains slashes', async () => {
     script({ policy_no: 'UAP/MV/2026/001' });
     await run();
     const path = fake.storageCalls[0].args[0] as string;

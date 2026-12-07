@@ -4,6 +4,7 @@
 -- setting it reads and the mapping it applies.
 \set ON_ERROR_STOP on
 begin;
+\ir support/session_helper_privileges.sql
 create function pg_temp.assert(p_ok boolean, p_msg text) returns void language plpgsql as $$
 begin if not coalesce(p_ok,false) then raise exception 'FAIL: %', p_msg; end if; end $$;
 create function pg_temp.jwt(p_uid uuid) returns void language sql as $$

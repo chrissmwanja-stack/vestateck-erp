@@ -1,0 +1,669 @@
+{
+  "base_commit": "77af6683f2b78b5894f0d6a3025c47553671cb67",
+  "files": [
+    {
+      "path": ".github/workflows/foundation-checks.yml",
+      "sha256": "8fd496fa404d4efcfbdd73f71c70a8fe31fb86af9fe3cb2792f43c25195bb7f5"
+    },
+    {
+      "path": "api/client-errors.ts",
+      "sha256": "e6e67205fe19c6d96cfd5285a21fdf93350c62a2d02741d93ac9e9d2376a9e16"
+    },
+    {
+      "path": "api/csp-report.ts",
+      "sha256": "67ae0af463a392a7119945407271691563df6880815dc85d709a34a2ed773ad5"
+    },
+    {
+      "path": "api/privacy.test.ts",
+      "sha256": "5cf64cd2593d54fbd3ebc1833c18dd560c3138e7218df94b5babc7dc848ecbe8"
+    },
+    {
+      "path": "apps/web/src/lib/errorTracking.test.ts",
+      "sha256": "b0ad8821cb4d091f2d94b0c523748616d5b4fe3cdf341d59c3a550513d6e7e8c"
+    },
+    {
+      "path": "apps/web/src/lib/errorTracking.ts",
+      "sha256": "6d2a40fd05f8e10649e29bcf2692437f9214b8df3e4a507574797f29c2dd4436"
+    },
+    {
+      "path": "docs/NON_MFA_HARDENING_REVIEW.md",
+      "sha256": "263d425e297dc941b9d4c4c26e114f18930ea33df0316f527092151bdb6363ae"
+    },
+    {
+      "path": "packages/shared/src/database.types.ts",
+      "sha256": "3fffdb4b37b26cc4fe998f80cbd53759c841daf5532258dd2aef05cf1618190d"
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "sha256": "4514cfd9a440416d2df5ee1826299da81cf60295cb9ae0b4226c9f97d42c4b64"
+    },
+    {
+      "path": "packages/shared/src/telemetry.ts",
+      "sha256": "2ecfaef3efb099c45a33698b774d2d2cdbfd7a40a0f8c33fc4f9c4cb05e37ed1"
+    },
+    {
+      "path": "scripts/test-invitation-concurrency.mjs",
+      "sha256": "ed07e76240022c42d800116f4fa81d68a1d95c633aba962a262fb47f141084fa"
+    },
+    {
+      "path": "supabase/MIGRATION_POLICY.md",
+      "sha256": "41855e63319217f165e090805488502f250ee827563032567db043c0f598ed0e"
+    },
+    {
+      "path": "supabase/functions/__tests__/accept-invite.test.ts",
+      "sha256": "06b2c20ea620728cd6ed07d5f4683254dcedde43c0d6c2b67327be80ea51ea4a"
+    },
+    {
+      "path": "supabase/functions/__tests__/create-tenant.test.ts",
+      "sha256": "f4d0f71cd3554acfd0f62e1fb1760088ad3645183c72282ec32ccec598ab9aef"
+    },
+    {
+      "path": "supabase/functions/__tests__/generate-ins-doc.test.ts",
+      "sha256": "42a868710a34754e3033935954fafafec9193c87b5cc581c23bc0c1555d54100"
+    },
+    {
+      "path": "supabase/functions/__tests__/generate-po.test.ts",
+      "sha256": "767267b4d334f6ea6673ba930e2b3595d662a0baac6558101699cb813ec0df52"
+    },
+    {
+      "path": "supabase/functions/__tests__/invite-user.test.ts",
+      "sha256": "0905328073e460b01c784024408ef8a80151a241173c98165b5a10313b3ffee5"
+    },
+    {
+      "path": "supabase/functions/__tests__/request.test.ts",
+      "sha256": "df2d34c9ba3cae4a43350472e54ec12960643ce51091ed1d14465b8d60b80b26"
+    },
+    {
+      "path": "supabase/functions/__tests__/resend-invite.test.ts",
+      "sha256": "b8fa717f18afcf45114665c2797de94d9d7c978d2ed4210629ce8d04c236befa"
+    },
+    {
+      "path": "supabase/functions/_shared/request.ts",
+      "sha256": "e7d73002416768a533cdfcd73b06e1327d7386051156b0addb22d97d2abc5610"
+    },
+    {
+      "path": "supabase/functions/accept-invite/index.ts",
+      "sha256": "ce7aed17a693638d11ed736c3d10293b3378e2ea0ffea606488bdd4ce0db6770"
+    },
+    {
+      "path": "supabase/functions/create-tenant/index.ts",
+      "sha256": "edf781b65962604dece04b0da6a05ea1f181637c928d9a05c259a49e5228cb62"
+    },
+    {
+      "path": "supabase/functions/generate-ins-doc/index.ts",
+      "sha256": "033c7a32b6068a45ebf17f866a4f33b0fa539fad275be0f7d4002de677f3f446"
+    },
+    {
+      "path": "supabase/functions/generate-po/index.ts",
+      "sha256": "e12cc444f2f0c6d7d2bd27cf096a2b79d6b1992aaa2ebbddb6495c0a88405349"
+    },
+    {
+      "path": "supabase/functions/invite-user/index.ts",
+      "sha256": "4121dd10c679c1209219e80a20c4763ad29b9a56f254b107fbe3c7da7fcf2098"
+    },
+    {
+      "path": "supabase/functions/resend-invite/index.ts",
+      "sha256": "9ea925f1924c2ae9fb11405d21044949d1eb392528aa79d08a1e06adb9ecf582"
+    },
+    {
+      "path": "supabase/migrations/20261205160000_revoke_global_default_function_execute.sql",
+      "sha256": "d4a0459bff836c9de423d3a16fc11aba43b44f53c0d2d7a7f5314039bfa2dec4"
+    },
+    {
+      "path": "supabase/migrations/20261205170000_atomic_invitation_acceptance.sql",
+      "sha256": "c559a25c134b4f842c148581eb8dd5184e3685f870b42f1dbf946d843b4c3551"
+    },
+    {
+      "path": "supabase/tests/security_authorization.sql",
+      "sha256": "5edcfd73f65df10bce151c6a30cff77683a6c433f70f06b7858e51c4c9949d95"
+    },
+    {
+      "path": "supabase/tests/support/session_helper_privileges.sql",
+      "sha256": "516beeba9c1484bc53fa6970c3d95784c13dbb228d09a3b49ea0d32741cb42e8"
+    },
+    {
+      "path": "supabase/tests/test_accounting_policy_version.sql",
+      "sha256": "deeeb3089772eef7d5c6f909fb1057a28e4ecd5a4f23c1f15b3f7f406b3ddf7b"
+    },
+    {
+      "path": "supabase/tests/test_accounting_settings_legal_review.sql",
+      "sha256": "ead73a93d1ff82ac717e3f397caa44adb1e3be5c8963b865de9e907d17582a7e"
+    },
+    {
+      "path": "supabase/tests/test_acct_assert_reviewed.sql",
+      "sha256": "5b5dd378118bfa2ce77ca421096a18251d7ba0638af207680d7e473fc1fb10be"
+    },
+    {
+      "path": "supabase/tests/test_acct_config_stabilisation.sql",
+      "sha256": "be3306001f1692228f9c1e5e31e27ab580aa53c104b76fe604a622172a59b106"
+    },
+    {
+      "path": "supabase/tests/test_atomic_invitation_acceptance.sql",
+      "sha256": "7cda8d36a765761699086a56686e24814204cc54f991aa3ea86d6c6feef22624"
+    },
+    {
+      "path": "supabase/tests/test_authorization_review_lockdown.sql",
+      "sha256": "44a686aca63ddaa1c7ceff24c905d7fa395b085df806c5372ab0ff8b008b3b5a"
+    },
+    {
+      "path": "supabase/tests/test_bank_statement_import_duplicates.sql",
+      "sha256": "10199f7822a26e31934284eac24ef3418bc638bc70ae12cf2d30bf94d62406ea"
+    },
+    {
+      "path": "supabase/tests/test_bind_config_snapshot.sql",
+      "sha256": "fb2ec3c991390f5f4157e079f3707e0cbcc3d1c55a3a94e92f1a21330d5ecb4f"
+    },
+    {
+      "path": "supabase/tests/test_branding_and_operator_digest.sql",
+      "sha256": "f03937c436116b8431fbb5882c43eef33420ca515d9a7f13bf18ff5d54f51b8a"
+    },
+    {
+      "path": "supabase/tests/test_cancellation_config_default.sql",
+      "sha256": "3ec0bb0bbd7cc140d3926cf85be2f75b535cfff2d60cde7ac4dd63af018be60a"
+    },
+    {
+      "path": "supabase/tests/test_claim_approval_history.sql",
+      "sha256": "5158c14a2784952b2937edb9d63f3430dbb40b288b05bedbb5d048d2faf118fa"
+    },
+    {
+      "path": "supabase/tests/test_client_master_access.sql",
+      "sha256": "84bbae0032e4476ca441cab4ce54adef3eeee6c02d697c2f6fc10fceb77497e5"
+    },
+    {
+      "path": "supabase/tests/test_client_money_controls.sql",
+      "sha256": "54c41fc722f89ff2b63b67f51a45e01ebac495b5f076b7237c13af327b2c017b"
+    },
+    {
+      "path": "supabase/tests/test_company_accounting_settings.sql",
+      "sha256": "bd20bfcc77204cc0f861e884fe37b68ac5420c7d20c38bba9672772ff7935967"
+    },
+    {
+      "path": "supabase/tests/test_console_reads_require_mfa.sql",
+      "sha256": "6fa79aa8841ca7f74a88e15e3af4c1fc451b1ff273a5448026128a3eb3aece53"
+    },
+    {
+      "path": "supabase/tests/test_d4e_bank_adjustments_completion.sql",
+      "sha256": "2ece1027455db22783f80fa285bbc489a7550540d9e5afc4ba9b26f670244770"
+    },
+    {
+      "path": "supabase/tests/test_d4e_one_person_reversal.sql",
+      "sha256": "e70d62f3fc832055d7ed181cd41e0ce840b778b7c84bd3be2e85389a32ffa95d"
+    },
+    {
+      "path": "supabase/tests/test_d4e_self_approval_requires_review.sql",
+      "sha256": "f1935744eb9d2928c53cf92593231965ff766b4c5224a8f01acacd228f62717b"
+    },
+    {
+      "path": "supabase/tests/test_default_execute_behavior.sql",
+      "sha256": "a80c3065ff5182cadd57b9ee72eec959d6142b083271d5781684d50e1fa6820b"
+    },
+    {
+      "path": "supabase/tests/test_default_execute_not_client_callable.sql",
+      "sha256": "8b6001889f23c96e9c3e7c1db2347e6a984685fb4ca6e3b5326478583581bd64"
+    },
+    {
+      "path": "supabase/tests/test_delete_empty_tenant.sql",
+      "sha256": "e275d61e96d9cd02db99ba29ed7917c7efd748413f16e4d320cd664b259ad312"
+    },
+    {
+      "path": "supabase/tests/test_documents_store.sql",
+      "sha256": "e603c4af033ac08151ec50cea6e46e28eac0cbd58a38971799eb083f4ee8e552"
+    },
+    {
+      "path": "supabase/tests/test_endorsement_cancellation.sql",
+      "sha256": "2cf210a75c18c25423c1f5e3c7612ae045d694f5d7d53457ecf64fbc11dc2735"
+    },
+    {
+      "path": "supabase/tests/test_endorsement_posting.sql",
+      "sha256": "4ce062bf931eac7a9f234604c600f27fcd803a99e91daa9eb1dae46645e51eee"
+    },
+    {
+      "path": "supabase/tests/test_endorsement_proposals.sql",
+      "sha256": "7dda473206b98856b9c47e12d81400060cf3e30d38ffc603851dc2ed96763aa2"
+    },
+    {
+      "path": "supabase/tests/test_f3_f4_currency_defaults.sql",
+      "sha256": "fb284972ad5ba89d8f10d0b3d6b885452fc025a3110270b56026e69c655fe0f1"
+    },
+    {
+      "path": "supabase/tests/test_fin_as_at_reporting.sql",
+      "sha256": "1e0feadc6f99bd369f0afd871a456e9f347fde6ccfcdd5fb2f7f6fd3f7abafe1"
+    },
+    {
+      "path": "supabase/tests/test_fin_audit_trail.sql",
+      "sha256": "736e16beb599f60f656e9daae956076f9003e67fd745d063ab2b7af4529740fe"
+    },
+    {
+      "path": "supabase/tests/test_fin_bank_accounts.sql",
+      "sha256": "dfafe8a13a2890cf152cf02364dbd938a01f59a79771b3a27b9455aa92a83545"
+    },
+    {
+      "path": "supabase/tests/test_fin_bank_adjustments.sql",
+      "sha256": "62659d7f0095ece495a701db1242c3b800c1bbc69a8d5fbeb09b48976f10d98d"
+    },
+    {
+      "path": "supabase/tests/test_fin_bank_reconciliation_suggest.sql",
+      "sha256": "6c157561d14b914eb230486b1807242cf7900bb719194eb4c4a2a1fdfe51849e"
+    },
+    {
+      "path": "supabase/tests/test_fin_credit_notes.sql",
+      "sha256": "eabda00f627acbf51a492665de619275945163247c5c13c79adde26c834a7582"
+    },
+    {
+      "path": "supabase/tests/test_fin_end_to_end_trace.sql",
+      "sha256": "6fcca5ce9c9fb401c2b06ee7ac38371f6ac8ca044be45237fdfd9998c1477788"
+    },
+    {
+      "path": "supabase/tests/test_fin_manual_journal_chain.sql",
+      "sha256": "4144625d1aed008867d9b40534b8598bfac96e695e9885fef30c5ed57cc10930"
+    },
+    {
+      "path": "supabase/tests/test_fin_manual_journal_currency.sql",
+      "sha256": "676a444bf21ab03b6819c698cf2854b4f75330d1abadf6cd46b72cc9b7e7f8f0"
+    },
+    {
+      "path": "supabase/tests/test_fin_manual_journal_resubmit.sql",
+      "sha256": "11e2bd4d3324052aa3c9007abfd6d7852f0fb102a7187979352857f5a9cfeb88"
+    },
+    {
+      "path": "supabase/tests/test_fin_manual_journals.sql",
+      "sha256": "ef0319f52b64f30b5a69b6d70a0a5cdf6fe5bbb1a7cc6303a237bb86183e4b57"
+    },
+    {
+      "path": "supabase/tests/test_fin_open_item_dispositions.sql",
+      "sha256": "63d18930e63e4c0a040cde923744bc9ca8e11c4432e4e4c988e87076639304b1"
+    },
+    {
+      "path": "supabase/tests/test_fin_period_controls.sql",
+      "sha256": "f8a3dfd50ced717e7b28ffd3e24216afd76f9e3f332cb247d0aae788e07b62e0"
+    },
+    {
+      "path": "supabase/tests/test_fin_procurement_open_item.sql",
+      "sha256": "522e2bc6920ea78ce6413a0e9c45109a2d07d77d1f863e973d87a30b5bee57fe"
+    },
+    {
+      "path": "supabase/tests/test_fin_reconciliation.sql",
+      "sha256": "892c45c07211bd4966840a0ea6a2ef79e6c06f8d245c26408397a731405aa482"
+    },
+    {
+      "path": "supabase/tests/test_fin_settlements.sql",
+      "sha256": "e33bc69082ea6159e049431c0c804e72a72518c914914dcb3188934b08cf22d3"
+    },
+    {
+      "path": "supabase/tests/test_foreign_bank_reconciliation.sql",
+      "sha256": "d1e5233d7468bbc19fe07cc8260a1cf3cd89edaf83752362dedbef97b8dfef99"
+    },
+    {
+      "path": "supabase/tests/test_foreign_bind_transfer.sql",
+      "sha256": "dae1c642ed2215ec055bfa8d9d1c57d0ee92c2afe37f89cbd8fa0ec8d88d4a0b"
+    },
+    {
+      "path": "supabase/tests/test_foreign_cancellation.sql",
+      "sha256": "eea62e928c1e1f7319876dee5eaf86949d43e8a123216350b2e73ad2fee8e7c2"
+    },
+    {
+      "path": "supabase/tests/test_foreign_claims.sql",
+      "sha256": "01bf5dcff26cb6e1132e96c792d6acd15d74db2914202008d8328545c6b05be7"
+    },
+    {
+      "path": "supabase/tests/test_foreign_credit_notes.sql",
+      "sha256": "23fb1dbe80e3a3f479418c3ecca64dcc4a711a07c88b945554e521a374a7351c"
+    },
+    {
+      "path": "supabase/tests/test_fx_functional_currency_rates.sql",
+      "sha256": "63bb2221a6d169d73c24b2277afc91e5a6c7b1d5cd01acbd90a3edcda28d06fb"
+    },
+    {
+      "path": "supabase/tests/test_fx_revaluation.sql",
+      "sha256": "58409d2f8c4a2f2ffb8186377c7ccc7a6a4f38421ce500442dbaef9bd66fe73f"
+    },
+    {
+      "path": "supabase/tests/test_ins_agent_commission.sql",
+      "sha256": "d0b58de79b12ab24bb955c464ef9d528b898e97ffca8f2ad312d5399afed1574"
+    },
+    {
+      "path": "supabase/tests/test_ins_authz_catalog.sql",
+      "sha256": "8c11d87e81f14e1c95d68f7f9cdc8d66eef3d3a4e093338c14c17808002fa26a"
+    },
+    {
+      "path": "supabase/tests/test_ins_authz_cross_tenant_reads.sql",
+      "sha256": "5013f082757a8f02d232665af01b8760b8aba2ed91b9a0ecfa1d3af471ab4317"
+    },
+    {
+      "path": "supabase/tests/test_ins_authz_cross_tenant_views.sql",
+      "sha256": "dced73911ae8c7813c0c285b7f9705d55457408faabddfae287a401cb7b5fbb5"
+    },
+    {
+      "path": "supabase/tests/test_ins_authz_cross_tenant_writes.sql",
+      "sha256": "5e4cfcd938b517f00d90f2ddc4f93269527d9dbbc7d4a22878f88173e6cb7c14"
+    },
+    {
+      "path": "supabase/tests/test_ins_cancellation_calculation.sql",
+      "sha256": "54ecff98687159500f2647187b8b1110ba2eda7ad30998b96ccaece630223327"
+    },
+    {
+      "path": "supabase/tests/test_ins_cancellation_cash.sql",
+      "sha256": "1e8c1fae52815a27ce47de15ac6a6ab2062ed31c8fd291c371b8cb439e620713"
+    },
+    {
+      "path": "supabase/tests/test_ins_cancellation_dates.sql",
+      "sha256": "db2063349f5546991818f6bc9f6c7ab4e4e45426b1b54a4a60950ad6e9b6dff1"
+    },
+    {
+      "path": "supabase/tests/test_ins_cancellation_posting.sql",
+      "sha256": "cffd4a5332050d428bfa97181a29831cb99c7876335b7b79c8e0e1a2e00bffba"
+    },
+    {
+      "path": "supabase/tests/test_ins_claim_beneficiaries.sql",
+      "sha256": "0fe20d014dc70c8b59fe7c25a1829f0c4e686e917d1ee56a9e05d268deb970fb"
+    },
+    {
+      "path": "supabase/tests/test_ins_claim_documents.sql",
+      "sha256": "87f9e86ffe29d10ffa3a33140468493a4c5e841cad474c33004be5e8afaea0c6"
+    },
+    {
+      "path": "supabase/tests/test_ins_claim_payments.sql",
+      "sha256": "42f56e1e92f0b73b340530d4329778d2bf6dd26a8fd29230b9607d4708f1ce5f"
+    },
+    {
+      "path": "supabase/tests/test_ins_claim_recoveries.sql",
+      "sha256": "cf0e505a69df2c613cd97a93e0099df763587bd308b9463aeb938bc80ad3b6a6"
+    },
+    {
+      "path": "supabase/tests/test_ins_claim_reserve_revisions.sql",
+      "sha256": "4608ce89843cdcecfcb13771e40ab0b8b525f359e180613493c0d23bc1f1539b"
+    },
+    {
+      "path": "supabase/tests/test_ins_claim_stages.sql",
+      "sha256": "ba2b314013e71e65670e069a558304d765d72b4aac00ae6bcc02294d7f468c72"
+    },
+    {
+      "path": "supabase/tests/test_ins_claims_account_readiness.sql",
+      "sha256": "9411d864db4dbf14efa20379bbcdce55e299a7df9ad3f36ee4f4e33700ab5e28"
+    },
+    {
+      "path": "supabase/tests/test_ins_client_advances.sql",
+      "sha256": "44ab1d8fb7623c4e8197f010d87599630f813aac91729d31633bc1ceb769e35f"
+    },
+    {
+      "path": "supabase/tests/test_ins_client_broker_fees.sql",
+      "sha256": "1cdacf070dab63ed80c4997db0a80e2bc21ab4ee293d1f50aea525dec86288fc"
+    },
+    {
+      "path": "supabase/tests/test_ins_client_money_jobs.sql",
+      "sha256": "d4562585eaff9cf36bd0ffe1a1545c3d9acef15085e959de0da243ba74ec63d4"
+    },
+    {
+      "path": "supabase/tests/test_ins_coinsurance_charges.sql",
+      "sha256": "53ccdc61e63bd1e25de548a614ecf2268e35d5224af38d1c128ce759684997bc"
+    },
+    {
+      "path": "supabase/tests/test_ins_commission.sql",
+      "sha256": "134d8dd33ba32b0a1b78617e5330664ecf6e5e200d8e59394b9ad336201da7da"
+    },
+    {
+      "path": "supabase/tests/test_ins_commission_on_premium_collection.sql",
+      "sha256": "c606a38328e4f6b4adbe57785934da4b52dec60f7e9d943ffc06da38711ca2d4"
+    },
+    {
+      "path": "supabase/tests/test_ins_commission_pro_rata.sql",
+      "sha256": "3a6a0f0afb25e6a722085daf980e602b28ecf288ae3ce6691cad20040288a37f"
+    },
+    {
+      "path": "supabase/tests/test_ins_commission_recognition_mode.sql",
+      "sha256": "49a20949ff492a0ae4c4be3dd8f8ef6ccfd55e7924a4a8e65f9842721f0c6777"
+    },
+    {
+      "path": "supabase/tests/test_ins_commission_reconciliation.sql",
+      "sha256": "ca10637e380f4b5bfa038e398dfd632a12cac8597ec51c24b06fa9042c48ff62"
+    },
+    {
+      "path": "supabase/tests/test_ins_core.sql",
+      "sha256": "5f9a6ffbb6914fdd2ac5dcf4f1db7005c18e650be920998064a37684f06b26aa"
+    },
+    {
+      "path": "supabase/tests/test_ins_credit_note_exemption.sql",
+      "sha256": "ef82390d999f153b4e5e701c5c77ed5253304d7ca65cef6de6d89f338bbef2d3"
+    },
+    {
+      "path": "supabase/tests/test_ins_dashboard_summary.sql",
+      "sha256": "b34eb3e76dfca65af3f20b623ebfc4e1be27782e5a97333b81f57f8ec32c960a"
+    },
+    {
+      "path": "supabase/tests/test_ins_finance_pending_approvals.sql",
+      "sha256": "2ff25b2fd6ce32c73c6852fd17d3298a82070841cd725323467bd8116f59c55d"
+    },
+    {
+      "path": "supabase/tests/test_ins_import_client_money_bank.sql",
+      "sha256": "59724aff008830d36299b0176163f8a7dd4b51a64680c465633f97b82ea5332e"
+    },
+    {
+      "path": "supabase/tests/test_ins_import_commit.sql",
+      "sha256": "344919189e13d3f81edfe540800f42e26bf0ed747f83e05658f8f402f687e84e"
+    },
+    {
+      "path": "supabase/tests/test_ins_import_control_totals.sql",
+      "sha256": "4223bdea91243aae0def7a5fe4577ddd8c00ae5facf868c68615e14f40eddf9b"
+    },
+    {
+      "path": "supabase/tests/test_ins_import_history_bridge.sql",
+      "sha256": "1e986bac7e24f1be85f3350e736eda35268ca5eb3a8e95856dca754a16244ca2"
+    },
+    {
+      "path": "supabase/tests/test_ins_import_opening_from_history.sql",
+      "sha256": "e25ef35427955a47e1ac528467063bbbbf966dc46d0a938c55720e88f7859116"
+    },
+    {
+      "path": "supabase/tests/test_ins_import_opening_report.sql",
+      "sha256": "81ea66dcbd1233e33b4c8879e97cd8d9a9423bceca3779b6ff57b67bd4d7155d"
+    },
+    {
+      "path": "supabase/tests/test_ins_import_per_insurer_remittances.sql",
+      "sha256": "2a24673c9537f27dc58e827faf70b723fb20dfd16d4a05fa88e599c3822c2106"
+    },
+    {
+      "path": "supabase/tests/test_ins_import_staging.sql",
+      "sha256": "8aae6b6af6f232ebae030a2d85017d1c4d824b9a65e080af793fcafff686cbe4"
+    },
+    {
+      "path": "supabase/tests/test_ins_insurer_commission_terms.sql",
+      "sha256": "425df2d49da1bdb29af2e0826da383df932fd8a5234176a88b45bc54e098a926"
+    },
+    {
+      "path": "supabase/tests/test_ins_insurer_statements.sql",
+      "sha256": "5c1f982eb08fdf05388b792a2f78cc978dedbee068362f39c05ff662c0a520b4"
+    },
+    {
+      "path": "supabase/tests/test_ins_intermediaries.sql",
+      "sha256": "f2799679d9531a94bfacb153e76f689928a72e964f1e8ab43162a34e18111d2b"
+    },
+    {
+      "path": "supabase/tests/test_ins_notifications.sql",
+      "sha256": "719b2fa90dbeccd261517e2516ae89a220e931f3383a25b4e6db24310c8ae56e"
+    },
+    {
+      "path": "supabase/tests/test_ins_opening_acceptance_gate.sql",
+      "sha256": "954f531b1fb8293046dd9fcfc2a7f0c4a7146cec1cdf72b9538fe478ca8861e6"
+    },
+    {
+      "path": "supabase/tests/test_ins_policy_active_refs.sql",
+      "sha256": "da7bcadcf9c97d2164fd8295fe71f99e53e014e456193defcb68a2cf15b912ce"
+    },
+    {
+      "path": "supabase/tests/test_ins_policy_approval.sql",
+      "sha256": "39f8f7950869d0f10f4bbcb27d5fce107a7cfd3d5af2ce30436e3f48c1172b78"
+    },
+    {
+      "path": "supabase/tests/test_ins_policy_cash.sql",
+      "sha256": "31d172a4e1560acedb04a3e5408117b6ff5b02a9d23bb635450f73aef4023a4c"
+    },
+    {
+      "path": "supabase/tests/test_ins_policy_dimensions_rates.sql",
+      "sha256": "639ed2e4816aca60f17ea2402597471c005c5c048f976c0b9e43b9e31f0ced99"
+    },
+    {
+      "path": "supabase/tests/test_ins_policy_link_lock.sql",
+      "sha256": "43cb5a668ca344746409dda605d56e672e119f796ae7635c4d5fd174bbfaf0cb"
+    },
+    {
+      "path": "supabase/tests/test_ins_policy_reversal.sql",
+      "sha256": "bf95d0374aaf07640db51c40f73dc9a5172fa2474a42475627d679150f54d972"
+    },
+    {
+      "path": "supabase/tests/test_ins_product_line_certificate.sql",
+      "sha256": "7b07493b6f5c2849a84eefb1dacfcc25b9fed1122e9f28e24b627b4d07da6d9e"
+    },
+    {
+      "path": "supabase/tests/test_ins_production_statement.sql",
+      "sha256": "181c1a037d2d85f9353c87d23900b475f6d77c59a129e269cf61f7c3ebd22f9e"
+    },
+    {
+      "path": "supabase/tests/test_ins_quotes.sql",
+      "sha256": "955b35b1838b67beafc3ae6b0ece4ca1bf3c2e8223ef9de8d794436d37ace6bd"
+    },
+    {
+      "path": "supabase/tests/test_ins_refund_approval_limits.sql",
+      "sha256": "11bc3a397a43d545216d9d3622d4aef313ec01cb33de470369cf4e6b3de087f4"
+    },
+    {
+      "path": "supabase/tests/test_ins_renewal_notices.sql",
+      "sha256": "888f4fd3d4b35b72a1de5aa9f3114ee1dd9f66850341befdb2bc14cb1c61c881"
+    },
+    {
+      "path": "supabase/tests/test_ins_renewal_outcomes.sql",
+      "sha256": "8498a1abec8466a845125e7ad7cf9c11034065c5c887155f25e26675d5031e6e"
+    },
+    {
+      "path": "supabase/tests/test_ins_reports_batch1.sql",
+      "sha256": "dd8ec1237910ca0d2d223ce8a21ce7d3831b4a406e002124677629299cc0934e"
+    },
+    {
+      "path": "supabase/tests/test_ins_reports_batch2.sql",
+      "sha256": "979034c0c697181de6a63d01226cc27bbba8ca0eca5a59964aca5620eba13bce"
+    },
+    {
+      "path": "supabase/tests/test_ins_reports_batch3.sql",
+      "sha256": "c86edf752f1b5a6749f3396e5237b513ad83425408d3726074c0a52b88a6f9b7"
+    },
+    {
+      "path": "supabase/tests/test_ins_reports_batch4.sql",
+      "sha256": "fb176bb9eb9dc369a0b3b2d749c6364cb1668d841978dfaad5652615f79ca09e"
+    },
+    {
+      "path": "supabase/tests/test_ins_reports_insurer_performance.sql",
+      "sha256": "c741f5f6268e22c7ad257610e261739063f39960b92e9aab3ee004fbd5cbfc7e"
+    },
+    {
+      "path": "supabase/tests/test_ins_risk_register.sql",
+      "sha256": "254cd7644a7b5c7da84f141f8fda3d9810d4a7993216318cf1310bdcc7988c95"
+    },
+    {
+      "path": "supabase/tests/test_ins_security_hardening.sql",
+      "sha256": "4d170c416193bd05a21612e22509f615a424c6d1c58dd5f50d708f27da74907e"
+    },
+    {
+      "path": "supabase/tests/test_ins_settlement_basis.sql",
+      "sha256": "159fff1f558ae99b2aeab8bff1f9f289466d0279d28b3cfb6fb4bf350b99284b"
+    },
+    {
+      "path": "supabase/tests/test_ins_statutory_charge_catalogue.sql",
+      "sha256": "ccd1ddf2c79158a178921c70bb4c8b9d0b2f05a5175e7e93708739f6f52a5591"
+    },
+    {
+      "path": "supabase/tests/test_ins_statutory_charge_trace.sql",
+      "sha256": "dbadc8ff85dc15ca3c0ae669c7478a314df90aaa5098c428b2cefae29007afe2"
+    },
+    {
+      "path": "supabase/tests/test_ins_statutory_charges_on_policy.sql",
+      "sha256": "7d8ae9c0585cdafcca2cf239a8cf33c9558c2a2d6e970392287206a303ddfcbc"
+    },
+    {
+      "path": "supabase/tests/test_ins_unremitted_premium.sql",
+      "sha256": "f6772954fc884570921d9a77f4b4eb9b588dd97167341eb6eeccf93793813ac3"
+    },
+    {
+      "path": "supabase/tests/test_insurance_tenant_acceptance.sql",
+      "sha256": "298d9c9d6a6dd2caf7ed27ea7787748ce4d085af12c95d28f4830e64d25b511a"
+    },
+    {
+      "path": "supabase/tests/test_invitations_authorization.sql",
+      "sha256": "fb01346cae31d63b365ae1b101661c9c15b754e793d3081b08c46927f7423398"
+    },
+    {
+      "path": "supabase/tests/test_journal_base_amounts.sql",
+      "sha256": "9ac96e4c0d0bfc2a06491ec771efbf794b7d7c5ac55972f6d58c7605dab511a2"
+    },
+    {
+      "path": "supabase/tests/test_journal_base_rounding.sql",
+      "sha256": "699f59d6b10ce04d698fa660ac9b61c0662d1fdcda0cc9abf71390ff5b980c56"
+    },
+    {
+      "path": "supabase/tests/test_journal_fx_properties.sql",
+      "sha256": "b721a5f83cd5e937ec6b1a3070b8dd4c93a68f1aaff0b8d807e857acc6b5e0cd"
+    },
+    {
+      "path": "supabase/tests/test_journal_gateway_currency.sql",
+      "sha256": "439d5df547795e660b83bbd952805d713b5aad68764bab0e6a43282923ce3ddf"
+    },
+    {
+      "path": "supabase/tests/test_journal_immutability.sql",
+      "sha256": "ed867cabed1b8bc9648eec6119ee58d17c1a921deca413a7f11bc475b3a87d6b"
+    },
+    {
+      "path": "supabase/tests/test_onboarding_funnel_and_usage.sql",
+      "sha256": "a99e508ef728731092298c33d3e9fdee22c8af357dbbcba503c271ecaf0dd742"
+    },
+    {
+      "path": "supabase/tests/test_platform_audit_and_impersonation.sql",
+      "sha256": "f371d89e968af220bdaf5abe2652c6bf109c7a557274b772a75f8d23c130c8c0"
+    },
+    {
+      "path": "supabase/tests/test_platform_modules_registry.sql",
+      "sha256": "25e93db3af3f6a0b25009de4193cbc465d7ffe5a7fc6a6786512b00d3d44abb9"
+    },
+    {
+      "path": "supabase/tests/test_platform_team_and_user_directory.sql",
+      "sha256": "0c93b8ef415058b7f988088822fc55a2751b7b107491b663fd9c109d682d6c24"
+    },
+    {
+      "path": "supabase/tests/test_procurement_posting_currency.sql",
+      "sha256": "16b385a3e11f70e9fe3bae453c25364eedc7c0dca851f150c28afc5595b45ec6"
+    },
+    {
+      "path": "supabase/tests/test_realised_fx.sql",
+      "sha256": "5255710142b1033d3bac31ecf0c44e1ad6ee18cbcd810d746a214d61d4490316"
+    },
+    {
+      "path": "supabase/tests/test_regulatory_approval_assignments.sql",
+      "sha256": "198c06aeeec1774b0ad7491548f08039d05dcd7de1a3cbb164e2a7c19c580b32"
+    },
+    {
+      "path": "supabase/tests/test_regulatory_parameters.sql",
+      "sha256": "43a336162b35cee7c257c79506391cdae18a7c5e3fd1a4fe2db35908cd0fd4a4"
+    },
+    {
+      "path": "supabase/tests/test_set_member_access.sql",
+      "sha256": "a86512c3290928e239c9369c1471a774e3c31b185dcb2f36ba941a95845e4f73"
+    },
+    {
+      "path": "supabase/tests/test_set_tenant_modules_grants_company_admins.sql",
+      "sha256": "9b98d2b258ea33905e6287ea6459bf40f78abe2f1e665f579bb464d2562b2418"
+    },
+    {
+      "path": "supabase/tests/test_template_kinds_and_apply_template.sql",
+      "sha256": "e13a4fc094085489fab0954107b0d5ed3354149901bcaa2cdf7901d6eb017805"
+    },
+    {
+      "path": "supabase/tests/test_templates_announcements_flags_health.sql",
+      "sha256": "2a91c0931d8cb62dfff2a44cd00d6efcba97532878785739da7e86bd42d54a48"
+    },
+    {
+      "path": "supabase/tests/test_tenant_profile_and_subscription.sql",
+      "sha256": "0fd5415358487951d20d26aff96dae7309a74f08e51cb1743d7337ce6f5ece3b"
+    },
+    {
+      "path": "supabase/tests/test_tenant_read_only_guard.sql",
+      "sha256": "a4ef6349c2d7ea8b9114c97bc9ba0dc04a4f769ce90d54cfe26d69fe4a035f42"
+    }
+  ]
+}

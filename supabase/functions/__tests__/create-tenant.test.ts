@@ -151,17 +151,17 @@ describe('create-tenant: creation', () => {
   });
 });
 
-describe('create-tenant: known gaps (flip to plain `it` when fixed)', () => {
+describe('create-tenant: hardening regressions', () => {
   // A malformed body currently surfaces as a 500 with the JSON parser's message
   // because req.json() is not guarded. A client error should be a 400.
-  it.fails('400 for a malformed JSON body', async () => {
+  it('400 for a malformed JSON body', async () => {
     scriptHappyPath();
     expect((await run(undefined, { rawBody: '{not json' })).status).toBe(400);
   });
 
   // ilike treats % and _ in the name as wildcards, so "Acme_Ltd" matches
   // "Acme Ltd" as a duplicate. The name should be escaped before matching.
-  it.fails('escapes LIKE wildcards in the duplicate-name check', async () => {
+  it('escapes LIKE wildcards in the duplicate-name check', async () => {
     scriptHappyPath();
     await run({ name: '100%_Co', industry_template: 'general' });
     expect(fake.filtersOf(fake.callsTo('tenants.select')[0], 'ilike')).toContainEqual(['name', '100\\%\\_Co']);

@@ -13,6 +13,7 @@
 \set ON_ERROR_STOP on
 
 begin;
+\ir support/session_helper_privileges.sql
 
 -- Runs a statement that must fail with an error whose text contains p_needle.
 create function pg_temp.expect_error(p_sql text, p_needle text, p_label text)

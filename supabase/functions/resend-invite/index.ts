@@ -21,6 +21,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { buildCorsHeaders } from '../_shared/cors.ts';
+import { readJsonBody, RequestError } from '../_shared/request.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -60,28 +61,12 @@ serve(async (req) => {
     }
     const callerId = userData.user.id;
 
-    const body = (await req.json()) as ResendInviteBody;
-    if (!body.invitation_id) {
+    const body = await readJsonBody<ResendInviteBody>(req);
+    if (typeof body.invitation_id !== 'string' || !body.invitation_id.trim()) {
       return jsonResponse(corsHeaders, { error: 'invitation_id is required' }, 400);
     }
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-
-    const { data: invitation, error: inviteError } = await admin
-      .from('invitations')
-      .select('id, tenant_id, email, role_bundle, status')
-      .eq('id', body.invitation_id)
-      .maybeSingle();
-
-    if (inviteError) return jsonResponse(corsHeaders, { error: inviteError.message }, 500);
-    if (!invitation) return jsonResponse(corsHeaders, { error: 'Invitation not found' }, 404);
-
-    if (!['pending', 'expired'].includes(invitation.status)) {
-      return jsonResponse(corsHeaders,
-        { error: `Only pending or expired invitations can be resent (this one is ${invitation.status})` },
-        400
-      );
-    }
 
     // --- Authorization (same shape as invite-user) ---
     const { data: callerRow, error: callerError } = await admin
@@ -92,6 +77,22 @@ serve(async (req) => {
 
     if (callerError) return jsonResponse(corsHeaders, { error: callerError.message }, 500);
     if (!callerRow) return jsonResponse(corsHeaders, { error: 'Caller has no app_users record' }, 403);
+
+    // An ordinary module/member user may not probe any invitation id.
+    if (!callerRow.is_platform_admin && !callerRow.is_company_admin) {
+      return jsonResponse(corsHeaders, { error: 'Only a company admin can resend team member invites' }, 403);
+    }
+
+    let invitationQuery = admin.from('invitations')
+      .select('id, tenant_id, email, role_bundle, status')
+      .eq('id', body.invitation_id);
+    if (!callerRow.is_platform_admin) {
+      invitationQuery = invitationQuery.eq('tenant_id', callerRow.tenant_id).eq('role_bundle', 'member');
+    }
+    const { data: invitation, error: inviteError } = await invitationQuery.maybeSingle();
+
+    if (inviteError) return jsonResponse(corsHeaders, { error: inviteError.message }, 500);
+    if (!invitation) return jsonResponse(corsHeaders, { error: 'Invitation not found' }, 404);
 
     if (callerRow.is_platform_admin) {
       // Platform admins can resend any pending/expired invitation, with or
@@ -108,6 +109,13 @@ serve(async (req) => {
       if (!callerRow.is_company_admin) {
         return jsonResponse(corsHeaders, { error: 'Only a company admin can resend team member invites' }, 403);
       }
+    }
+
+    if (!['pending', 'expired'].includes(invitation.status)) {
+      return jsonResponse(corsHeaders,
+        { error: `Only pending or expired invitations can be resent (this one is ${invitation.status})` },
+        400
+      );
     }
 
     // --- Resend ---
@@ -133,14 +141,18 @@ serve(async (req) => {
 
     // If it had been marked expired, resending makes it pending again.
     if (invitation.status !== 'pending') {
-      await admin.from('invitations').update({ status: 'pending' }).eq('id', invitation.id);
+      const { data: reactivated, error: reactivateError } = await admin.from('invitations')
+        .update({ status: 'pending' }).eq('id', invitation.id).eq('status', 'expired')
+        .select('id').maybeSingle();
+      if (reactivateError) return jsonResponse(corsHeaders, { error: reactivateError.message }, 500);
+      if (!reactivated) return jsonResponse(corsHeaders, { error: 'Invitation changed; reload before retrying' }, 409);
     }
 
     return jsonResponse(corsHeaders, { invitation_id: invitation.id, email: invitation.email }, 200);
   } catch (err) {
     return jsonResponse(corsHeaders,
       { error: err instanceof Error ? err.message : 'Unexpected error' },
-      500
+      err instanceof RequestError ? err.status : 500
     );
   }
 });

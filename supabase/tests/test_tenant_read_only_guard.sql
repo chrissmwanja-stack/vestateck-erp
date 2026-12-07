@@ -22,6 +22,7 @@
 \set ON_ERROR_STOP on
 
 begin;
+\ir support/session_helper_privileges.sql
 
 -- Runs a statement that must be blocked by tenant_read_only_guard().
 create function pg_temp.expect_read_only(p_sql text, p_label text)

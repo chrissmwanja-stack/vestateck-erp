@@ -27,6 +27,7 @@
 \set ON_ERROR_STOP on
 
 begin;
+\ir support/session_helper_privileges.sql
 
 -- ---------------------------------------------------------------------
 -- Fixtures

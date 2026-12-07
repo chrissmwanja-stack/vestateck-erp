@@ -2,6 +2,7 @@
 -- Run only on a disposable local/test database; every fixture rolls back.
 \set ON_ERROR_STOP on
 begin;
+\ir support/session_helper_privileges.sql
 
 create or replace function pg_temp.seed_commission_terms() returns void
 language plpgsql security definer set search_path = public, auth, pg_temp as $$

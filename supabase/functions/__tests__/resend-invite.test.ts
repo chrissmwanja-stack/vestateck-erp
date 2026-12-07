@@ -25,7 +25,7 @@ const run = async (body: unknown = { invitation_id: 'inv-1' }, env: Record<strin
 function script(caller: Caller | null, inv: Record<string, unknown> | null = invite()) {
   fake.on('invitations.select', { data: inv });
   fake.on('app_users.select', { data: caller });
-  fake.on('invitations.update', {});
+  fake.on('invitations.update', { data: { id: 'inv-1' } });
 }
 
 beforeEach(() => {
@@ -187,10 +187,10 @@ describe('resend-invite: resending', () => {
   });
 });
 
-describe('resend-invite: known gaps (flip to plain `it` when fixed)', () => {
+describe('resend-invite: hardening regressions', () => {
   // A malformed body currently surfaces as a 500 with the JSON parser's message
   // because req.json() is not guarded. A client error should be a 400.
-  it.fails('400 for a malformed JSON body', async () => {
+  it('400 for a malformed JSON body', async () => {
     script(COMPANY_ADMIN);
     expect((await run(undefined, {}, { rawBody: '{not json' })).status).toBe(400);
   });
@@ -198,8 +198,28 @@ describe('resend-invite: known gaps (flip to plain `it` when fixed)', () => {
   // The invitation's existence and status are revealed before the caller is
   // authorised, so any signed-in user can probe an invitation id (404 vs 400 vs
   // 403) in any tenant. Authorise first, then report on status.
-  it.fails('does not reveal an invitation\'s status to a caller who may not resend it', async () => {
+  it('does not reveal an invitation\'s status to a caller who may not resend it', async () => {
     script(MODULE_ADMIN, invite({ status: 'accepted' }));
     expect((await run()).status).toBe(403);
+  });
+});
+
+
+describe('resend-invite: concurrent state changes', () => {
+  it('never revives an expired invite revoked while email was being sent', async () => {
+    script(COMPANY_ADMIN, invite({ status: 'expired' }));
+    fake.on('invitations.update', { data: null });
+    expect((await run()).status).toBe(409);
+    expect(fake.filtersOf(fake.callsTo('invitations.update')[0], 'eq')).toContainEqual(['status', 'expired']);
+  });
+  it('reports database failure when expired state cannot be changed', async () => {
+    script(COMPANY_ADMIN, invite({ status: 'expired' }));
+    fake.on('invitations.update', { error: { message: 'database unavailable' } });
+    expect((await run()).status).toBe(500);
+  });
+  it('does not look up any invitation for a non-admin', async () => {
+    script(MODULE_ADMIN, null);
+    expect((await run()).status).toBe(403);
+    expect(fake.callsTo('invitations.select')).toHaveLength(0);
   });
 });
