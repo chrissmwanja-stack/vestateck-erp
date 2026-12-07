@@ -16,6 +16,7 @@
 \set ON_ERROR_STOP on
 
 begin;
+\ir support/session_helper_privileges.sql
 
 create function pg_temp.assert(p_ok boolean, p_msg text)
 returns void language plpgsql as $$
@@ -288,6 +289,7 @@ end $$;
 grant execute on function pg_temp.earned(numeric, numeric) to authenticated;
 
 -- ---------------------------------------------------------------------
+-- TRANSFER_CONCURRENCY_FIXTURE_READY
 -- §1 a position with nothing spoken for: the transfer goes through
 -- ---------------------------------------------------------------------
 do $$

@@ -2,6 +2,7 @@
 -- Run only on a disposable local/test database; every fixture rolls back.
 \set ON_ERROR_STOP on
 begin;
+\ir support/session_helper_privileges.sql
 
 -- Approval-workflow fix (20261106230000): bind now requires status =
 -- 'approved', so tests go through submit -> approve -> bind.

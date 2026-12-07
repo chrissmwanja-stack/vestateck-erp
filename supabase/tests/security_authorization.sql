@@ -288,6 +288,9 @@ begin
 end $$;
 
 grant usage on schema authz_t to authenticated, anon;
+-- Closed global defaults: these rolled-back owner-context TEST helpers are
+-- intentionally callable by the simulated roles, unlike application helpers.
+grant execute on all functions in schema authz_t to authenticated, anon;
 
 -- ---------------------------------------------------------------------
 -- Fixtures

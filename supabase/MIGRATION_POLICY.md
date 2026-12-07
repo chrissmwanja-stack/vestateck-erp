@@ -149,7 +149,8 @@ reconstruction, not the original — see its own header note).
     `create or replace`; do not wrap a renamed copy of the original.
 
 13. **New functions are closed to clients by default; open them on purpose.**
-    Since `20261205150000`, a function created in `public` has `EXECUTE` for
+    Since the global-default correction `20261205160000`, a function created
+    by `postgres` in `public` has `EXECUTE` for
     `postgres` and `service_role` only. If the web app calls it through
     `.rpc()`, or an RLS policy, a view or a `SECURITY INVOKER` function calls it
     as the signed-in user, put this in the **same migration**:
@@ -165,8 +166,12 @@ reconstruction, not the original — see its own header note).
     for a call that must work before sign-in (`get_platform_branding`,
     `health_check` are the existing cases). A missing grant shows up as
     `permission denied for function` in the e2e job, not in the SQL jobs.
-    `supabase/tests/test_default_execute_not_client_callable.sql` checks the
-    default.
+    `supabase/tests/test_default_execute_not_client_callable.sql` checks global
+    plus schema defaults; `test_default_execute_behavior.sql` creates rolled-back
+    probes on local/CI databases and checks effective execution rights. A
+    per-schema REVOKE alone cannot remove PostgreSQL's global PUBLIC default.
+    Managed creator roles whose defaults cannot be changed need explicit
+    platform-owner follow-up; do not create application helpers under them.
 
 ## Checklist for every new migration
 

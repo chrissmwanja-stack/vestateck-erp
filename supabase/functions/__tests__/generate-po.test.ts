@@ -283,10 +283,10 @@ describe('generate-po: email', () => {
   });
 });
 
-describe('generate-po: known gaps (flip to plain `it` when fixed)', () => {
+describe('generate-po: hardening regressions', () => {
   // A malformed body currently surfaces as a 500 with the JSON parser's message
   // because req.json() is not guarded. A client error should be a 400.
-  it.fails('400 for a malformed JSON body', async () => {
+  it('400 for a malformed JSON body', async () => {
     script();
     expect((await run(undefined, ENV, { rawBody: '{not json' })).status).toBe(400);
   });
@@ -295,7 +295,7 @@ describe('generate-po: known gaps (flip to plain `it` when fixed)', () => {
   // email HTML as-is, so markup in them is delivered to the requester as markup.
   // They (and the PO number) should be escaped, as the other emails do via
   // escapeHtml in _shared/branding.ts.
-  it.fails('HTML-escapes vendor, item and PO number in the email body', async () => {
+  it('HTML-escapes vendor, item and PO number in the email body', async () => {
     script({ po: { vendor_name: '<a href="https://evil.example">Pay here</a>' }, request: { item_description: '<b>x</b>' } });
     await run();
     const html = JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string).html as string;

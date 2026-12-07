@@ -48,54 +48,124 @@ in section 6 so the secrets can be re-created.
    the object appears in the bucket. Then do the restore drill below before
    trusting it.
 
-### Restore drill (do it after setup, then every quarter)
+### Restore drill (after setup, then every quarter)
 
-A backup you have never restored is a hope, not a backup. Never restore into
-production for a drill.
+**Never restore into production for a drill. Do not ignore restore errors.**
+A readable archive or matching row counts alone do not prove recoverability.
+An archive can contain executable SQL: inspect provenance and only restore a
+trusted archive in an isolated environment with no outbound access or production
+credentials. Keep real backups, manifests and logs private; do not commit or
+upload them to this public repository or a shared assistant workspace.
 
-```powershell
-# 1. Download one backup from the bucket (any S3 tool), then decrypt it:
-age -d -i vestaportal-backup.key -o restore.dump vestaportal-20261118T013000Z.dump.age
+Use two separate evidence levels:
 
-# 2. Start a throwaway Postgres (use the same major version as production):
-docker run -d --name restore-drill -e POSTGRES_PASSWORD=drill -p 55432:5432 postgres:17
+1. **Local synthetic content drill:** exercises the mechanics without production
+   data. `scripts/verify-local-restore.mjs` fails closed on remote connection
+   options/non-disposable database names, nonempty targets, restore errors,
+   content mismatches and financial-integrity failures. This is NOT E6 closure.
+2. **Off-site recovery exercise:** an authorized operator retrieves an actual
+   encrypted object, verifies its identity, decrypts with the separately held key,
+   restores in an approved isolated Supabase-compatible environment, reconciles
+   the data and security state, restores storage bytes/settings/secrets, and
+   demonstrates login and business workflows. Record independent review, the
+   actual recovery point and elapsed end-to-end recovery time. E6 also requires
+   the staging-project exercise in the insurance acceptance plan.
 
-# 3. Restore into it. Errors about missing Supabase roles/extensions are
-#    expected on plain Postgres; row counts are what matters.
-docker cp restore.dump restore-drill:/restore.dump
-docker exec restore-drill pg_restore -U postgres -d postgres --no-owner --no-privileges --exit-on-error=false /restore.dump
+#### Reproducible synthetic content drill
 
-# 4. Check it: tables exist, and the biggest ones have rows.
-docker exec restore-drill psql -U postgres -c "select count(*) from public.app_users;"
-docker exec restore-drill psql -U postgres -c "select count(*) from auth.users;"
+Requires Node 22+, matching PostgreSQL clients, an existing isolated local server
+and a **quiescent synthetic source**, fully migrated and containing posted journals.
+No real customer data. The source name must end in `_restore_test`.
+The manifest and external pg_dump are separate snapshots: do not allow writes
+between them. A changing source needs an exported-snapshot backup procedure,
+which this local-only tool intentionally does not implement.
 
-# 5. Clean up.
-docker rm -f restore-drill; Remove-Item restore.dump
+Example Bash (adapt the socket/port and names to your local server):
+
+```bash
+export PGHOST=/path/to/local/socket PGPORT=5433 PGUSER=postgres
+export PGDATABASE=financial_source_restore_test
+umask 077
+# PRIVATE_DIR must be a private directory outside the repository.
+: "${PRIVATE_DIR:?Set an existing private output directory}"
+node scripts/verify-local-restore.mjs manifest "$PRIVATE_DIR/source.json"
+pg_dump --format=custom --no-owner --no-privileges \
+  --schema=public --schema=auth --schema=storage \
+  --file="$PRIVATE_DIR/synthetic.dump"
+
+# New disposable database ONLY. No --clean, CASCADE, trigger-disable or error-ignore.
+createdb financial_target_restore_test
+export PGDATABASE=financial_target_restore_test
+# The archive creates public itself. This command refuses if public is nonempty.
+psql -X -v ON_ERROR_STOP=1 -c 'drop schema public;'
+# Install the precise platform/extension prerequisites absent from the archive.
+# For the repository's plain-PG synthetic harness these were:
+psql -X -v ON_ERROR_STOP=1 -c 'create schema extensions;
+  create extension pgcrypto with schema extensions;
+  create extension "uuid-ossp" with schema extensions;
+  create extension btree_gist with schema extensions;'
+node scripts/verify-local-restore.mjs restore \
+  "$PRIVATE_DIR/synthetic.dump" "$PRIVATE_DIR/source.json" \
+  "$PRIVATE_DIR/result.json" --trusted-archive
 ```
 
-Record each drill below.
+The restore uses `--single-transaction --exit-on-error` and compares all table
+content fingerprints and counts in public/auth/storage, with posted-journal base
+balance, cross-tenant journal-line, orphan app-user and invalid-index checks.
+A failed restore rolls back the archive transaction. A failed post-restore
+comparison leaves the disposable database for diagnosis but writes no success
+record. Evidence output must use a new filename; stale records are not overwritten.
+Large datasets may need a streaming verifier instead of the local ordered hash
+aggregation. Content fingerprints are operational checksums, not authenticity
+proof. This tool does **not** verify owners/ACLs, sequence state, storage object
+bytes, project settings/secrets, login or production RPO/RTO. In particular the
+backup workflow intentionally excludes ACLs/owners; restoring its schema is not a
+verified security configuration. Reconcile those from reviewed migration/config
+sources and test effective permissions before allowing any user access.
 
-| Date | Backup used | Result | Time taken |
+#### Recovery evidence record
+
+| Exercise | Source | Result | Timing / limitations |
 |---|---|---|---|
-| | | | |
+| Local synthetic mechanics, this hardening review | Locally generated archive of committed financial-test fixtures, no production backup | PASS: 253 tables, 5,850 rows, 246 posted journals; all content fingerprints/counts matched; zero unbalanced posted entries, cross-tenant lines, orphan app users or invalid indexes. Truncated-archive and wrong-manifest negative checks refused success | About 8.3 seconds for restore + content checks only; not an RTO. See `insurance-brokerage/FINANCIAL_RECOVERY_EVIDENCE.md` |
+| Actual encrypted off-site recovery + staging exercise (E6) | Not supplied/retrieved in this review | **OPEN** | No evidence of bucket retrieval, key availability, storage-byte restoration, effective ACL recovery, login, measured RPO/RTO or independent sign-off |
 
-### Recovering production from a backup
+### Recovering production from a backup — controlled plan, not a one-line command
 
-1. Stop writes if you can (put the app in maintenance by pausing the Vercel
-   deployment, or revoke `authenticated` temporarily).
-2. Create a **new** Supabase project (never overwrite the damaged one until the
-   new one is verified).
-3. Replay the migrations onto it from `supabase/migrations` so roles, grants
-   and policies exist, then restore the data into it from the dump
-   (`pg_restore --data-only --disable-triggers`, schema by schema).
-4. Point `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` in Vercel and the
-   edge-function secrets at the new project, redeploy, and re-run the checks in
-   section 5.
-5. Tell users that anything entered after the backup time (up to 24 hours) is
-   lost and has to be re-entered.
+1. Name the incident owner and independent reviewer. Stop all writes through a
+   reviewed maintenance/containment procedure, including integrations and workers;
+   pausing a frontend deployment alone does not stop API/database writes.
+2. Identify the last **verified recoverable** snapshot, its hash/provenance,
+   schema/migration version and covered components. Preserve the damaged system
+   and investigation evidence. Do not overwrite it during recovery.
+3. Provision a new isolated, compatible Supabase environment. Resolve platform
+   roles, extensions, auth/storage versions and application migration alignment.
+   Rehearse the exact schema/data restore sequence in that environment first.
+   Do not blindly restore data over freshly seeded migrations: seeded rows and
+   active business triggers can conflict. Do not suppress errors or globally
+   disable triggers as an improvised fix; any approved bypass requires explicit
+   FK/constraint, audit, accounting and security revalidation afterwards.
+4. Restore with error-stop behavior. Reconcile content to a manifest captured at
+   the backup snapshot (where available), GL trial balance, AR/AP/client/insurer/
+   claim subledgers, banks, FX, sequences, constraints and data coverage. Rebuild
+   owners/ACLs/default privileges from reviewed sources because the off-site
+   archive omits them; test RLS, role isolation and allowed/denied RPC execution.
+5. Restore object-storage bytes as well as metadata; check downloaded sample
+   documents and permissions. Re-create project configuration, schedules and
+   secrets securely. Test login/recovery/email and key business workflows using
+   controlled staging identities before reconnecting customers.
+6. Obtain independent approval, update endpoints/secrets through the deployment
+   process, then monitor the cutover and keep a reversal/containment plan.
+7. Record the actual recovery point and end-to-end recovery time. Reconcile
+   post-backup activity from reliable external evidence with finance approval;
+   do not bulk replay payments blindly or edit immutable posted journals.
 
-The most data you can lose is one day. If that is too much, upgrade to a
-Supabase plan with point-in-time recovery.
+A nightly schedule is **not a guaranteed 24-hour maximum loss**. Failed/missing
+runs, corrupt archives, lost keys or excluded storage/configuration can make the
+recoverable point older or recovery impossible. Set owner-approved RPO/RTO,
+monitor backup age and failure alerts, verify restore drills, and evaluate PITR
+against those objectives. Do not invent accepted targets or claim PITR restores
+all excluded components.
 
 ## 3. Monitoring
 

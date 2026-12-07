@@ -35,6 +35,8 @@ assert(
 const args = ['-XqAt', '-v', 'ON_ERROR_STOP=1'];
 const sql = (statement: string): string => {
   const p = spawnSync('psql', args, {
+    // SQL is fed over stdin: resolve \ir support/... from the SQL test directory.
+    cwd: new URL('../supabase/tests/', import.meta.url),
     input: statement,
     encoding: 'utf8',
     timeout: 30000,

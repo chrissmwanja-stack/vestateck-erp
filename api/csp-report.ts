@@ -1,3 +1,4 @@
+import { redactTelemetry, telemetryUrl } from '../packages/shared/src/telemetry';
 // CSP violation report collector (gap #2).
 // Vercel function at /api/csp-report. Logs every accepted report; wire the
 // Vercel log drain to your alerting (e.g. Better Stack / Datadog) to get signal.
@@ -31,11 +32,11 @@ export default function handler(req: GuardReq, res: Res) {
   const body = req.body as Record<string, unknown> | undefined;
   const raw = (body?.['csp-report'] ?? body) as Record<string, unknown> | undefined;
   const report = {
-    'document-uri': clean(raw?.['document-uri'], 300),
+    'document-uri': clean(telemetryUrl(raw?.['document-uri']), 300),
     'violated-directive': clean(raw?.['violated-directive'], 100),
     'effective-directive': clean(raw?.['effective-directive'], 100),
-    'blocked-uri': clean(raw?.['blocked-uri'], 300),
-    'source-file': clean(raw?.['source-file'], 300),
+    'blocked-uri': clean(redactTelemetry(raw?.['blocked-uri']), 300),
+    'source-file': clean(telemetryUrl(raw?.['source-file']), 300),
     'line-number': clean(raw?.['line-number'], 10),
   };
   const key = `${report['document-uri'] ?? ''}|${report['violated-directive'] ?? ''}|${report['blocked-uri'] ?? ''}`;

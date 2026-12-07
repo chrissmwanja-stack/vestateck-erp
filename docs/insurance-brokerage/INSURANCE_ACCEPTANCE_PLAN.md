@@ -8,6 +8,16 @@ status of a decision (`INSURANCE_DECISIONS_REGISTER.md`; gates here cite its `DR
 Last reconciled: 23 November 2026, against `main` at `323aee2`. Every gate below is **Open** unless a dated evidence link says
 otherwise. E3, E8 to E12 and E14 are recorded as Passed with CI run links; no other gate has a recorded pass.
 
+## Current local engineering supplement (no gate status change)
+
+See [Financial controls and recovery evidence](FINANCIAL_RECOVERY_EVIDENCE.md)
+for the 170-file native PostgreSQL 17.6 regression run, 32 existing financial races,
+the reproduced/fixed disjoint-policy commission race and four transfer checks,
+and the limited synthetic restore drill. This is not a full Supabase CI run,
+professional sign-off or independent UI UAT. **E6 and supplementary E15–E26 remain
+Open**; the evidence matrix records what is exercised and what still needs proof.
+Owner-confirmed requirements are not reopened by these outstanding evidence gates.
+
 ## Rules
 
 1. A gate passes only with evidence recorded in its row: a CI run URL, a signed pack row, a dated

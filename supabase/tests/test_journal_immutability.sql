@@ -23,6 +23,7 @@
 \set ON_ERROR_STOP on
 
 begin;
+\ir support/session_helper_privileges.sql
 
 -- Runs a statement that must be blocked by prevent_journal_mutation().
 create function pg_temp.expect_journal_immutable(p_sql text, p_label text)

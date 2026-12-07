@@ -24,6 +24,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { buildCorsHeaders } from '../_shared/cors.ts';
+import { readJsonBody, RequestError, escapeLikeLiteral } from '../_shared/request.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -63,8 +64,11 @@ serve(async (req) => {
     }
     const callerId = userData.user.id;
 
-    const body = (await req.json()) as CreateTenantBody;
-    const name = body.name?.trim();
+    const body = await readJsonBody<CreateTenantBody>(req);
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    if (body.industry_template != null && typeof body.industry_template !== 'string') {
+      throw new RequestError('industry_template must be a string');
+    }
     if (!name) {
       return jsonResponse(corsHeaders, { error: 'name is required' }, 400);
     }
@@ -122,7 +126,7 @@ serve(async (req) => {
     const { data: existing, error: existingError } = await admin
       .from('tenants')
       .select('id')
-      .ilike('name', name)
+      .ilike('name', escapeLikeLiteral(name))
       .limit(1)
       .maybeSingle();
 
@@ -185,7 +189,7 @@ serve(async (req) => {
   } catch (err) {
     return jsonResponse(corsHeaders,
       { error: err instanceof Error ? err.message : 'Unexpected error' },
-      500
+      err instanceof RequestError ? err.status : 500
     );
   }
 });

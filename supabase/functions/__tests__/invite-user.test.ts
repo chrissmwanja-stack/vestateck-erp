@@ -297,17 +297,17 @@ describe('invite-user: sending the auth invite', () => {
   });
 });
 
-describe('invite-user: known gaps (flip to plain `it` when fixed)', () => {
+describe('invite-user: hardening regressions', () => {
   // A malformed body currently surfaces as a 500 with the JSON parser's message
   // because req.json() is not guarded. A client error should be a 400.
-  it.fails('400 for a malformed JSON body', async () => {
+  it('400 for a malformed JSON body', async () => {
     script(COMPANY_ADMIN);
     expect((await run(undefined, {}, { rawBody: '{not json' })).status).toBe(400);
   });
 
   // Auth invite uses the raw email while the invitation row and accept-invite
   // use the trimmed, lower-cased one. Both sides should see the same address.
-  it.fails('sends the auth invite to the same normalised address it stored', async () => {
+  it('sends the auth invite to the same normalised address it stored', async () => {
     script(COMPANY_ADMIN);
     await run(MEMBER_BODY);
     expect(fake.inviteArgs[0].email).toBe('new.person@example.com');

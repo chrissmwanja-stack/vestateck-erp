@@ -30,6 +30,7 @@
 \set ON_ERROR_STOP on
 
 begin;
+\ir support/session_helper_privileges.sql
 -- Insurance brokerage: in-force import, step 3 (opening position from history)
 -- (20261110120000_ins_import_opening_from_history.sql).
 --

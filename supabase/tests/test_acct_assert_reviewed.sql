@@ -1,6 +1,7 @@
 -- Stage 4: acct_assert_reviewed gate (20261107235905). One tx, ROLLBACK.
 \set ON_ERROR_STOP on
 begin;
+\ir support/session_helper_privileges.sql
 create function pg_temp.expect_error(p_sql text, p_needle text, p_label text) returns void language plpgsql as $$
 begin
   begin execute p_sql;

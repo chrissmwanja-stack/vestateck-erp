@@ -17,7 +17,9 @@
 
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { escapeHtml } from '../_shared/branding.ts';
 import { buildCorsHeaders } from '../_shared/cors.ts';
+import { readJsonBody, RequestError } from '../_shared/request.ts';
 import { PDFDocument, StandardFonts, rgb } from 'https://esm.sh/pdf-lib@1.17.1';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -73,8 +75,8 @@ serve(async (req) => {
     }
     const callerId = userData.user.id;
 
-    const body = (await req.json()) as GeneratePoBody;
-    if (!body.request_id) {
+    const body = await readJsonBody<GeneratePoBody>(req);
+    if (typeof body.request_id !== 'string' || !body.request_id.trim()) {
       return jsonResponse(corsHeaders, { error: 'request_id is required' }, 400);
     }
 
@@ -258,11 +260,11 @@ serve(async (req) => {
           to: [request.requester.email],
           subject: `Purchase Order ${po.po_number} generated`,
           html: `
-            <p>Purchase order <strong>${po.po_number}</strong> has been generated for your request.</p>
-            <p><strong>Vendor:</strong> ${po.vendor_name}<br/>
-               <strong>Item:</strong> ${request.item_description}<br/>
+            <p>Purchase order <strong>${escapeHtml(po.po_number)}</strong> has been generated for your request.</p>
+            <p><strong>Vendor:</strong> ${escapeHtml(po.vendor_name)}<br/>
+               <strong>Item:</strong> ${escapeHtml(request.item_description)}<br/>
                <strong>Amount:</strong> ${Number(po.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-            <p>The PDF is attached, and also available here for the next 7 days: <a href="${signedUrlData.signedUrl}">${signedUrlData.signedUrl}</a></p>
+            <p>The PDF is attached, and also available here for the next 7 days: <a href="${escapeHtml(signedUrlData.signedUrl)}">${escapeHtml(signedUrlData.signedUrl)}</a></p>
           `,
           attachments: [
             {
@@ -301,7 +303,7 @@ serve(async (req) => {
   } catch (err) {
     return jsonResponse(corsHeaders,
       { error: err instanceof Error ? err.message : 'Unexpected error' },
-      500
+      err instanceof RequestError ? err.status : 500
     );
   }
 });

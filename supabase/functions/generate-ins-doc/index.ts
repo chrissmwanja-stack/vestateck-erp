@@ -25,6 +25,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { buildCorsHeaders } from '../_shared/cors.ts';
+import { readJsonBody, RequestError, safeFileComponent } from '../_shared/request.ts';
 import { businessDateOf, businessToday } from '../_shared/businessDate.ts';
 import { PDFDocument, StandardFonts, rgb } from 'https://esm.sh/pdf-lib@1.17.1';
 
@@ -95,13 +96,13 @@ serve(async (req) => {
       return jsonResponse(corsHeaders, { error: 'Invalid or expired session' }, 401);
     }
 
-    const body = (await req.json()) as GenerateDocBody;
-    if (!body.policy_id) return jsonResponse(corsHeaders, { error: 'policy_id is required' }, 400);
+    const body = await readJsonBody<GenerateDocBody>(req);
+    if (typeof body.policy_id !== 'string' || !body.policy_id.trim()) return jsonResponse(corsHeaders, { error: 'policy_id is required' }, 400);
     if (!KINDS.includes(body.kind)) {
       return jsonResponse(corsHeaders, { error: `kind must be one of: ${KINDS.join(', ')}` }, 400);
     }
     const kind = body.kind;
-    if (kind === 'endorsement_note' && !body.endorsement_id) {
+    if (kind === 'endorsement_note' && (typeof body.endorsement_id !== 'string' || !body.endorsement_id.trim())) {
       return jsonResponse(corsHeaders, { error: 'endorsement_id is required for an endorsement note' }, 400);
     }
 
@@ -112,6 +113,11 @@ serve(async (req) => {
       userClient.rpc('can_access_insurance'),
       userClient.rpc('get_my_tenant_id'),
     ]);
+
+    // Refuse missing capability/tenant BEFORE any service-role record lookup.
+    if (hasInsurance !== true || !callerTenantId) {
+      return jsonResponse(corsHeaders, { error: 'You are not authorized to document policies' }, 403);
+    }
 
     // --- Load the policy with the parties ---
     const { data: pol, error: polError } = await admin
@@ -129,6 +135,7 @@ serve(async (req) => {
       `
       )
       .eq('id', body.policy_id)
+      .eq('tenant_id', callerTenantId)
       .maybeSingle();
 
     if (polError) return jsonResponse(corsHeaders, { error: polError.message }, 500);
@@ -334,7 +341,7 @@ serve(async (req) => {
     const nameSuffix = kind === 'endorsement_note'
       ? `${endorsement!.endorsement_no ?? 'endorsement'}-${kind}`
       : kind;
-    const filePath = `${pol.tenant_id}/insurance/insurance_policy/${pol.id}/${pol.policy_no}-${nameSuffix}-${stamp()}.pdf`;
+    const filePath = `${pol.tenant_id}/insurance/insurance_policy/${pol.id}/${safeFileComponent(pol.policy_no)}-${safeFileComponent(nameSuffix)}-${stamp()}.pdf`;
     const { error: uploadError } = await admin.storage
       .from(BUCKET)
       .upload(filePath, pdfBytes, { contentType: 'application/pdf', upsert: true });
@@ -375,7 +382,7 @@ serve(async (req) => {
   } catch (err) {
     return jsonResponse(corsHeaders,
       { error: err instanceof Error ? err.message : 'Unexpected error' },
-      500
+      err instanceof RequestError ? err.status : 500
     );
   }
 });

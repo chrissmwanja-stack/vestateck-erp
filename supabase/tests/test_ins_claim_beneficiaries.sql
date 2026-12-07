@@ -21,6 +21,7 @@
 \set ON_ERROR_STOP on
 
 begin;
+\ir support/session_helper_privileges.sql
 
 create temp table ids (k text primary key, v uuid);
 
@@ -169,6 +170,10 @@ begin
                                   'letters of administration dated 12 Nov', 100000);
   reset role;
 
+  -- Pin the funded claim: §6 creates another 400,000 claim later. An
+  -- unordered LIMIT 1 could make §8 inspect that unpaid fixture instead.
+  insert into ids(k, v) values ('beneficiary_claim', v_claim);
+
   perform pg_temp.assert(v_refused, '§1 the claim without authority must be refused');
   perform pg_temp.assert(v_row.claim_type = 'death',
     '§1 the claim should be typed death, got ' || coalesce(v_row.claim_type, '(none)'));
@@ -181,8 +186,7 @@ end $$;
 -- §2 percentages must total 100, and allotments must equal the approval
 -- ---------------------------------------------------------------------
 do $$
-declare v_claim uuid := (select id from ins_claims
-                          where tenant_id = pg_temp.id('tenant') and approved_amount = 400000 limit 1);
+declare v_claim uuid := pg_temp.id('beneficiary_claim');
         v_bad_total boolean := false; v_bad_sum boolean := false; v_rows integer;
 begin
   perform pg_temp.jwt(pg_temp.id('mgr'));
@@ -224,8 +228,7 @@ end $$;
 -- §3 the payable total excludes the held share
 -- ---------------------------------------------------------------------
 do $$
-declare v_claim uuid := (select id from ins_claims
-                          where tenant_id = pg_temp.id('tenant') and approved_amount = 400000 limit 1);
+declare v_claim uuid := pg_temp.id('beneficiary_claim');
         r record;
 begin
   select * into r from public.platform_ins_claim_beneficiary_payable(pg_temp.id('tenant'), v_claim);
@@ -242,8 +245,7 @@ end $$;
 -- §4 paying beyond the payable total is refused (the held share is protected)
 -- ---------------------------------------------------------------------
 do $$
-declare v_claim uuid := (select id from ins_claims
-                          where tenant_id = pg_temp.id('tenant') and approved_amount = 400000 limit 1);
+declare v_claim uuid := pg_temp.id('beneficiary_claim');
         v_refused boolean := false; v_paid numeric;
 begin
   -- Promote the deferred guards so the check runs inside this block rather than at
@@ -273,8 +275,7 @@ end $$;
 -- §5 the undisputed share pays out normally
 -- ---------------------------------------------------------------------
 do $$
-declare v_claim uuid := (select id from ins_claims
-                          where tenant_id = pg_temp.id('tenant') and approved_amount = 400000 limit 1);
+declare v_claim uuid := pg_temp.id('beneficiary_claim');
         v_paid numeric;
 begin
   perform pg_temp.jwt(pg_temp.id('mgr'));
@@ -347,8 +348,7 @@ end $$;
 -- §8 editing shares below what has been paid is refused
 -- ---------------------------------------------------------------------
 do $$
-declare v_claim uuid := (select id from ins_claims
-                          where tenant_id = pg_temp.id('tenant') and approved_amount = 400000 limit 1);
+declare v_claim uuid := pg_temp.id('beneficiary_claim');
         v_refused boolean := false;
 begin
   -- 240,000 has already been paid in §5. Marking the rest held is fine; marking a

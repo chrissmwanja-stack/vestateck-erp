@@ -30,6 +30,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { buildCorsHeaders } from '../_shared/cors.ts';
+import { readJsonBody, RequestError } from '../_shared/request.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -97,10 +98,11 @@ serve(async (req) => {
     }
     const callerId = userData.user.id;
 
-    const body = (await req.json()) as InviteUserBody;
-    const { email, tenant_id, role_bundle } = body;
+    const body = await readJsonBody<InviteUserBody>(req);
+    const { tenant_id, role_bundle } = body;
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
 
-    if (!email || !tenant_id || !role_bundle) {
+    if (!email || typeof tenant_id !== 'string' || !tenant_id.trim() || typeof role_bundle !== 'string' || !role_bundle) {
       return jsonResponse(corsHeaders, { error: 'email, tenant_id, and role_bundle are required' }, 400);
     }
     if (!['company_admin', 'member'].includes(role_bundle)) {
@@ -317,7 +319,7 @@ serve(async (req) => {
   } catch (err) {
     return jsonResponse(corsHeaders,
       { error: err instanceof Error ? err.message : 'Unexpected error' },
-      500
+      err instanceof RequestError ? err.status : 500
     );
   }
 });
