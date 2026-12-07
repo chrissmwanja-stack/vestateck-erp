@@ -9,19 +9,16 @@
  * A single-session test cannot demonstrate that. It passes whether the lock is present or
  * absent, which makes it the wrong instrument for the question. This file is the right one.
  *
- * NOT YET RUN. Be clear about that rather than assuming otherwise:
- *   - it needs two independent psql connections, which the environment this branch was
- *     verified in did not have;
- *   - it needs Node >= 22.18 for native TypeScript, and that environment had Node 20;
- *   - it needs a disposable local database with the full migration chain applied.
- * Until it runs, the lock is correct by reading and by PostgreSQL's documented semantics for
- * SELECT ... FOR UPDATE, and unproven by execution. Do not upgrade AE1 on the strength of
- * the code alone.
+ * Executed locally on PostgreSQL 17.6 during the 5 December 2026 review.
+ * The previous fixture failed current bind/funding constraints. The replacement
+ * uses real funded policies, reproduces a cross-policy shared-position race
+ * before 20261205180000, and passes after the tenant-wide transaction lock.
+ * This is local harness evidence, not hosted Supabase/CI or accountant sign-off.
  *
  * Run ONLY against a disposable, migrated local database named *_transfer_test:
  *
- *   createdb accountant_pack_transfer_test
- *   supabase db push                     # or replay supabase/migrations into it
+ *   # Create a disposable local DB and replay the full migrations + prerequisites.
+ *   # Or clone a quiescent, migrated local test database with createdb -T.
  *   PGDATABASE=accountant_pack_transfer_test PGUSER=postgres \
  *     node scripts/test-ins-commission-transfer-concurrency.ts
  *   dropdb accountant_pack_transfer_test
@@ -30,6 +27,7 @@
  * is not obviously a local scratch database, on purpose.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const host = process.env.PGHOST ?? '';
@@ -58,6 +56,7 @@ assert(
 const args = ['-XqAt', '-v', 'ON_ERROR_STOP=1'];
 const sql = (statement: string): string => {
   const p = spawnSync('psql', args, {
+    cwd: new URL('../supabase/tests/', import.meta.url),
     input: statement,
     encoding: 'utf8',
     timeout: 30000,
@@ -81,94 +80,41 @@ interface Context {
 
 /**
  * Build the fixture and COMMIT it, so two independent connections can both see it.
- * Free client money is set to exactly 100,000 and two earned entries of 100,000 each exist:
+ * Free client money is set to exactly 100,000 and two funded policies each earned 100,000:
  * the second transfer must therefore find nothing left. That is the whole test.
  */
+// Reuse the SQL suite's real create/approve/bind/collect/remit path. Directly
+// fabricating active policies and earned rows bypassed funding prerequisites.
+const fixtureSource = readFileSync(new URL('../supabase/tests/test_client_money_controls.sql', import.meta.url), 'utf8');
+const fixtureMarker = '-- TRANSFER_CONCURRENCY_FIXTURE_READY';
+assert.equal(fixtureSource.split(fixtureMarker).length, 2, 'Transfer fixture marker missing or duplicated');
 function fixture(): Context {
-  const out = sql(`
-begin;
-do $$
-declare
-  ta uuid := gen_random_uuid();
-  mgr uuid := gen_random_uuid();
-  trust_gl uuid; ops_gl uuid; eq_gl uuid; pay_gl uuid; ins_gl uuid;
-  trust_bank uuid; ops_bank uuid;
-  party uuid; supplier uuid; line uuid; insurer uuid;
-  policy uuid; entry_a uuid; entry_b uuid;
-begin
-  insert into tenants(id, name) values (ta, 'Commission transfer race');
-  insert into auth.users(id, email, raw_user_meta_data, raw_app_meta_data, aud, role, created_at, updated_at)
-    values (mgr, 'ctr-race@test.local', '{}', '{}', 'authenticated', 'authenticated', now(), now());
-  insert into app_users(id, tenant_id, name, email)
-    values (mgr, ta, 'Race manager', 'ctr-race@test.local');
-  update app_users set is_company_admin = true where id = mgr;
-  insert into tenant_modules(tenant_id, module) values (ta, 'insurance');
-  insert into staff_roles(tenant_id, user_id, module, role) values (ta, mgr, 'insurance', 'manager');
-  insert into finance_team_members(tenant_id, user_id, role) values (ta, mgr, 'finance');
-
-  insert into gl_accounts(tenant_id, account_code, name, account_type)
-    values (ta, '1020', 'Client money', 'asset') returning id into trust_gl;
-  insert into gl_accounts(tenant_id, account_code, name, account_type)
-    values (ta, '1000', 'Operating', 'asset') returning id into ops_gl;
-  insert into gl_accounts(tenant_id, account_code, name, account_type)
-    values (ta, '3200', 'Retained earnings', 'equity') returning id into eq_gl;
-  insert into gl_accounts(tenant_id, account_code, name, account_type)
-    values (ta, '2010', 'Insurer payable', 'liability') returning id into pay_gl;
-  insert into gl_accounts(tenant_id, account_code, name, account_type)
-    values (ta, '2020', 'Unearned commission', 'liability') returning id into ins_gl;
-  insert into gl_posting_rules(tenant_id, account_role, gl_account_id) values
-    (ta, 'client_money_bank', trust_gl), (ta, 'bank', ops_gl),
-    (ta, 'insurer_payable', pay_gl), (ta, 'unearned_commission', ins_gl),
-    (ta, 'commission_income', ins_gl);
-
-  insert into fin_bank_accounts(tenant_id, name, kind, currency, gl_account_id)
-    values (ta, 'CTR-TRUST', 'client_money', 'UGX', trust_gl) returning id into trust_bank;
-  insert into fin_bank_accounts(tenant_id, name, kind, currency, gl_account_id)
-    values (ta, 'CTR-OPS', 'operating', 'UGX', ops_gl) returning id into ops_bank;
-
-  insert into accounts(tenant_id, account_code, name, account_type) values (ta, 'RACE-CLI', 'Race client', 'client') returning id into party;
-  insert into accounts(tenant_id, account_code, name, account_type) values (ta, 'RACE-SUP', 'Race supplier', 'vendor') returning id into supplier;
-  insert into ins_product_lines(tenant_id, code, name) values (ta, 'GEN', 'General') returning id into line;
-  insert into ins_insurers(tenant_id, code, name) values (ta, 'RACE', 'Race Insurer') returning id into insurer;
-  insert into bd_clients(tenant_id, name) values (ta, 'Race client');
-  insert into ins_clients(tenant_id, client_id, client_type, party_account_id)
-    select ta, id, 'corporate', party from bd_clients where tenant_id = ta and name = 'Race client';
-
-  perform set_config('ins.via_rpc', 'on', true);
-  insert into ins_policies(tenant_id, policy_no, client_id, insurer_id, product_line_id,
-                           inception_date, expiry_date, sum_insured, gross_premium,
-                           currency, status, transaction_type)
-  select ta, 'RACE-1', c.id, insurer, line, current_date, current_date + 365, 1000000, 1000000,
-         'UGX', 'active', 'new_business'
-    from ins_clients c where c.tenant_id = ta
-   returning id into policy;
-
-  -- Client money funded to exactly 100,000, with nothing owed against it. The credit side
-  -- goes to equity rather than AP control: a credit on a control account would itself be an
-  -- open item, and the position would start negative, which is not what this race is about.
-  perform public.post_journal_entry(ta, 'opening_balance', null, public.ins_local_today(),
-    'client money funded', jsonb_build_array(
-      jsonb_build_object('gl_account_id', trust_gl, 'debit', 100000),
-      jsonb_build_object('gl_account_id', eq_gl,    'credit', 100000)));
-
-  -- ins_commission_entries has no currency column; the currency comes from the policy.
-  insert into ins_commission_entries(tenant_id, policy_id, amount, status, earned_on)
-    values (ta, policy, 100000, 'earned', public.ins_local_today()) returning id into entry_a;
-  insert into ins_commission_entries(tenant_id, policy_id, amount, status, earned_on)
-    values (ta, policy, 100000, 'earned', public.ins_local_today()) returning id into entry_b;
-
-  perform set_config('ctr_race.fixture', json_build_object(
-    'tenant', ta, 'manager', mgr,
-    'trust_bank', trust_bank, 'ops_bank', ops_bank,
-    'entry_a', entry_a, 'entry_b', entry_b,
-    'fee_purpose', 'commission transfer race fixture')::text, true);
-end $$;
-select current_setting('ctr_race.fixture');
-commit;
-`);
-  return JSON.parse(
-    out.split('\n').find((s) => s.startsWith('{'))!,
-  ) as Context;
+  const out = sql(fixtureSource.split(fixtureMarker)[0] + `
+  do $$
+  declare a uuid; b uuid;
+  begin
+    a := pg_temp.earned(100000);
+    b := pg_temp.earned(100000);
+    -- Both policies have genuinely earned/funded commission. The helper removes
+    -- their residual bank cash; fund 200,000, with 100,000 owed to a supplier.
+    -- Thus bank cash can cover both transfers, but FREE money can cover only one.
+    perform pg_temp.post(jsonb_build_array(
+      jsonb_build_object('gl_account_id',pg_temp.id('trust'),'debit',200000),
+      jsonb_build_object('gl_account_id',pg_temp.id('eq'),'credit',200000)), 'race cash');
+    insert into fin_open_items(tenant_id,party_account_id,side,control_role,source_type,source_id,
+      document_no,document_date,due_date,currency,amount,fx_rate,accounting_policy_version,description)
+    values(pg_temp.id('tenant'),pg_temp.id('supplier'),'payable','ap_control','race_supplier_obligation',
+      gen_random_uuid(),'RACE-OWED',pg_temp.backdate(),pg_temp.backdate(),'UGX',100000,1,1,'reserved for supplier');
+    perform pg_temp.assert(public.platform_ins_client_money_free(pg_temp.id('tenant'),'UGX')=100000,
+      'Race fixture must have exactly 100,000 free');
+    perform set_config('ctr_race.fixture',json_build_object(
+      'tenant',pg_temp.id('tenant'),'manager',pg_temp.id('mgr'),
+      'trust_bank',pg_temp.id('trust_bank'),'ops_bank',pg_temp.id('ops_bank'),
+      'entry_a',a,'entry_b',b,'fee_purpose','commission transfer race fixture')::text,true);
+  end $$;
+  select current_setting('ctr_race.fixture'); commit;
+  `);
+  return JSON.parse(out.split('\n').find((line) => line.startsWith('{'))!) as Context;
 }
 
 const transfer = (c: Context, entry: string) =>
@@ -264,8 +210,9 @@ async function race(first: string, second: string) {
 // ---------------------------------------------------------------------------
 // §2 THE TEST. Two transfers, one pot of 100,000, each asking for 100,000.
 //
-// Session A takes the policy lock, transfers entry A and commits. Session B is already
-// waiting on that lock when it enters the function; once A commits, B reads the position A
+// The entries belong to DIFFERENT policies: policy locks alone cannot protect
+// the shared position. Session A takes the tenant lock and transfers entry A.
+// Session B is already waiting on that lock when it enters the function; once A commits, B reads the position A
 // left behind and must be refused.
 //
 // Without the lock, B reads the position BEFORE A has taken anything -- 100,000, still
@@ -274,6 +221,7 @@ async function race(first: string, second: string) {
 // ---------------------------------------------------------------------------
 {
   const c = fixture();
+  assert.equal(sql(`select count(distinct policy_id) from ins_commission_entries where id in (${quote(c.entry_a)},${quote(c.entry_b)})`), '2', 'Race must exercise different policies');
   const { one, two, waited } = await race(
     transfer(c, c.entry_a),
     transfer(c, c.entry_b),
@@ -347,6 +295,18 @@ async function race(first: string, second: string) {
     `with the pot refilled the remaining entry should transfer cleanly, got: ${r}`,
   );
   console.log('PASS §3 once the money is there, the remaining entry transfers cleanly');
+}
+
+// Unsupported snapshot isolation must fail closed instead of reusing a stale position.
+{
+  const c = fixture();
+  const result = spawnSync('psql', args, {
+    input: `begin isolation level repeatable read; ${transfer(c, c.entry_a)} commit;`, encoding: 'utf8', timeout: 15000,
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /INS_TRANSFER_ISOLATION/);
+  assert.equal(sql(`select count(*) from ins_commission_transfers where tenant_id=${quote(c.tenant)}`), '0');
+  console.log('PASS §4 repeatable-read transfers fail closed without posting');
 }
 
 console.log(

@@ -99,3 +99,13 @@ No full frontend production build, full component suite, coverage run, Playwrigh
 4. If deployment is authorized: deploy the database migrations **before** the new acceptance Edge Function, then deploy the affected Edge/API/frontend pieces through the normal pipeline. Keep the acceptance migration in place if rolling back the Edge handler; do not casually restore open global EXECUTE defaults.
 5. Recheck effective global/schema defaults for every application-function creator, explicitly resolve any `supabase_admin` permission notice with the platform owner, re-audit client-callable functions, and smoke-test invite acceptance/retry/revoke/resend and document generation in staging before production.
 6. If historical test-admin activity assurance is required, review retained logs separately. Current bans and empty sessions are not a historical forensic clearance.
+
+## Subsequent local financial/recovery pass
+
+See `insurance-brokerage/FINANCIAL_RECOVERY_EVIDENCE.md` for the next pass: a
+reproduced cross-policy commission-transfer shared-position race and forward
+migration `20261205180000`, four transfer checks, 32 existing financial races, a
+fresh 170-file SQL pass, and a synthetic restore/content-verification drill.
+This adds local changes beyond the original 166-file ZIP/patch; those original
+downloads are historical snapshots and do not include this follow-up. No push,
+deployment, live change, MFA behavior change or new professional/UAT approval.

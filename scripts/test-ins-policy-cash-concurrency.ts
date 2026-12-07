@@ -18,7 +18,9 @@ assert(/^[a-z0-9_]+_cash_test$/.test(process.env.PGDATABASE ?? ''), 'PGDATABASE 
 assert(host === '' || host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.startsWith('/'), 'Only local PostgreSQL is allowed');
 const args = ['-XqAt', '-v', 'ON_ERROR_STOP=1'];
 const sql = (statement: string): string => {
-  const p = spawnSync('psql', args, { input: statement, encoding: 'utf8', timeout: 30000 });
+  const p = spawnSync('psql', args, {
+    // SQL is fed over stdin: resolve \ir support/... from the SQL test directory.
+    cwd: new URL('../supabase/tests/', import.meta.url), input: statement, encoding: 'utf8', timeout: 30000 });
   assert.equal(p.status, 0, p.stderr || p.error?.message);
   return p.stdout.trim();
 };

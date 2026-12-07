@@ -1,5 +1,13 @@
 # Insurance Brokerage: Accounting Policy & Sign-off Pack
 
+> **Current local engineering follow-up:** [Financial and recovery evidence](FINANCIAL_RECOVERY_EVIDENCE.md)
+> supersedes historical statements below that no two-connection transfer test has run.
+> Real disjoint-policy execution exposed a separate shared-position race; a new tenant-wide
+> lock now passes local checks. Historical approval labels are not approval of this new
+> migration/isolation restriction. Independent review, hosted CI, professional sign-off and
+> UAT remain separate; no signature or production authorization was added.
+
+
 **Document version:** 2.0
 **Date:** 23 November 2026
 **Status:** Draft — for Accountant and Legal review
@@ -767,7 +775,7 @@ item blocking "UAT acceptance" must be complete before the business signs UAT.
 | **B10** | Beneficiaries, death claims and instalment settlements (built) | built | A7 | UAT acceptance | A death claim records the representative and beneficiaries; percentages must total 100%; a disputed share is held while undisputed shares pay; a second instalment reduces the balance without a new claim accrual. |
 | **B11** | Non-cash party-balance movement (dispositions) -- built | built | B2 | production go-live | A release of 250,000 leaves 2040 down by 250,000 and AR down by 250,000 with the bank unchanged; the open item shows the consumption; over-release is refused; a write-off reduces 2030 into the named expense account; commission accounts are refused; a control account cannot be the counterparty; a disposition cannot be edited or deleted. |
 | **B12** | Multi-level approval for manual journals (built, executed) | built | A10, A11 | production go-live | A journal routed to level 3 posts nothing until three distinct entitled people have approved, in order; one signature at level 1 does not post it; the raiser cannot sign any level; the same person cannot sign two levels; a level whose role nobody holds is reported as unconfigured and a company administrator can unblock it; a missing stage in the sequence is refused rather than signed by anyone; a rejection at any level rejects the journal and posts nothing. |
-| **B13** | Transfer lock: zero-tolerance preconditions (built, single-connection executed; two-connection lock race unexecuted) | built | A12 | production go-live | An entry already sitting on a posted transfer is refused when named by a new transfer; the entry selection and its locks happen in one statement; and a clean transfer, including the no-entries pool path, is unaffected. |
+| **B13** | Transfer preconditions and shared-position locking (local execution evidenced; independent review/CI/UAT pending) | built | A12 | production go-live | An entry already sitting on a posted transfer is refused when named by a new transfer; the entry selection and its locks happen in one statement; and a clean transfer, including the no-entries pool path, is unaffected. |
 | **B14** | Currency in the approval routing key (built, partly exercised) | built | A11 | production go-live | A USD-configured tier does not route a UGX journal; an untrimmed or lowercase currency code still matches; and a caller that supplies no currency matches only any-currency stages, so a tier can never be applied to the wrong money. |
 | **B15** | Correct and resubmit a rejected manual journal, scoped by approval round (built, executed) | built | A10, A11 | production go-live | A rejected journal can be reopened by its raiser with a reason and resubmitted; the corrected round counts zero prior approvals; the rejected round's approvals and rejection remain on record; the same people may sign the corrected round; and the raiser still cannot approve it. |
 

@@ -289,6 +289,7 @@ end $$;
 grant execute on function pg_temp.earned(numeric, numeric) to authenticated;
 
 -- ---------------------------------------------------------------------
+-- TRANSFER_CONCURRENCY_FIXTURE_READY
 -- §1 a position with nothing spoken for: the transfer goes through
 -- ---------------------------------------------------------------------
 do $$
