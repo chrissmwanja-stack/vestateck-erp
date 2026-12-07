@@ -1025,6 +1025,9 @@
         "required_evidence": "Tests for single-level and multi-level approval; tests proving the correct approval order; tests proving maker-checker separation; tests proving missing configuration blocks posting safely; and an end-to-end routed-journal test demonstrating submission through final posting.",
         "evidence_present": [
           "supabase/migrations/20261124011700_fin_manual_journal_chain.sql  (the chain; RLS makes fin_manual_journal_approvals writable only by fin_decide_manual_journal)",
+          "scripts/test-manual-journal-concurrency.mjs  (13 native PostgreSQL 17.6 scenarios PASS locally: 12 held-transaction races with actual blocker-PID observation, plus late-posting fault rollback; retries, distinct levels, competing final approvals, rejection/withdrawal orders, rollback, rounds and REPEATABLE READ 40001)",
+          "docs/insurance-brokerage/MANUAL_JOURNAL_CONCURRENCY.md  (local concurrency evidence and limits; existing decision lock needs no change; separate maker-withdrawal CHECK conflict reproduced and fixed locally only)",
+          "supabase/migrations/20261205190000_manual_journal_withdrawal_audit.sql  (withdrawal preserves checker fields and records its own actor/reason/before/after event; maker-checker CHECK unchanged; not deployed)",
           "supabase/tests/test_fin_manual_journal_chain.sql  (single-level §1 and §1b; multi-level and order §2; ledger untouched until the last signature §4; maker-checker §5; one person cannot take two levels §6; wrong role §7; company admin may sign any level §7b; unheld role unconfigured §8; sequence gap refused §9; rejection stops the chain §10; queue §11; direct insert refused §12; §3 is the submission-through-posting path) -- EXECUTED, 24 Nov 2026, on PostgreSQL 19.0 (PGlite/WASM): the whole file passes",
           "supabase/tests/test_fin_manual_journals.sql  (§6c rewritten: the old assertion that a routed journal CANNOT BE SUBMITTED is replaced by the assertion that it waits for every level) -- EXECUTED, 24 Nov 2026, on PostgreSQL 19.0 (PGlite/WASM): 18 statements, all pass",
           "supabase/migrations/20261124011900_fin_approval_currency_key.sql  (currency in the routing key; all five live routing cases exercised against a database)",
@@ -1035,7 +1038,6 @@
           "supabase/tests/harness/run-migrations-and-tests.mjs  (the runner: applies all 143 migrations and seed.sql to an empty database, then executes each named test file statement by statement; prints every shim it applies)"
         ],
         "evidence_missing": [
-          "A two-connection concurrency test proving that two approvers acting at the same level concurrently are serialised by the row lock on the journal (requires a multi-session PostgreSQL server; PGlite is single-connection).",
           "Proof that the UI exposes the queue, the level-by-level decision and the role and gap errors (AE4 / UAT)."
         ],
         "blocking_gate": "production_golive"

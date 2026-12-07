@@ -120,3 +120,14 @@ format fix was already made separately; the user reports its CI issue resolved.
 A matching synthetic restore still fails its security comparison, so real off-site
 recovery and independent acceptance remain open. Earlier ZIP/patch files remain
 snapshots of earlier work, not automatically updated downloads.
+
+## Manual-journal concurrency follow-up
+
+`insurance-brokerage/MANUAL_JOURNAL_CONCURRENCY.md` records 13 native
+PostgreSQL scenarios and nine no-database guard tests. Existing approval row
+locking serialized retries/competing decisions without an approval-function
+change. The pass separately reproduced maker withdrawal failing its own
+maker-checker CHECK; forward migration `20261205190000` fixes the withdrawal
+RPC's misuse of checker fields and adds an atomic withdrawal audit event.
+The CHECK, roles, RLS and MFA are unchanged. The local AE5 concurrency evidence
+is now present; UI/UAT and professional/production gates remain open.
