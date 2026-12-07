@@ -17817,10 +17817,7 @@ export type Database = {
       }
     }
     Functions: {
-      accept_invitation_atomic: {
-        Args: { p_user_id: string }
-        Returns: Json
-      }
+         accept_invitation_atomic: { Args: { p_user_id: string }; Returns: Json }
       acct_assert_reviewed: {
         Args: { p_key: string; p_on?: string }
         Returns: string
