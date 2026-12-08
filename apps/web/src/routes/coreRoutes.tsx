@@ -15,6 +15,7 @@ const ApprovalQueue = lazy(() => import('../features/approvals/ApprovalQueue'));
 const DelegationManager = lazy(() => import('../features/delegations/DelegationManager'));
 const InvoiceApprovalQueue = lazy(() => import('../features/multiplexing/InvoiceApprovalQueue'));
 const InvoiceSubmissionForm = lazy(() => import('../features/multiplexing/InvoiceSubmissionForm'));
+const ManualJournals = lazy(() => import('../features/financial/ManualJournals'));
 const MyApprovals = lazy(() => import('../features/approvals/MyApprovals'));
 const MyRequests = lazy(() => import('../features/requests/MyRequests'));
 const NewMaterialRequest = lazy(() => import('../features/requests/NewMaterialRequest'));
@@ -59,6 +60,9 @@ export const coreRoutes = (
         lists surfaces the RPC says this user can already reach,
         so anyone landing here with nothing to approve just sees
         an empty state, not a "not available to you" bounce. */}
+    {/* Tenant-RLS register and server-derived queue; configured approvers
+        need not be finance members. Mutations remain RPC-authorized. */}
+    <Route path="/financial-management/manual-journals" element={<ManualJournals />} />
     <Route path="/my-approvals" element={<MyApprovals />} />
     <Route
       path="/delegations"

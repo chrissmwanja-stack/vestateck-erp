@@ -19535,6 +19535,48 @@ export type Database = {
           total_debit: number
         }[]
       }
+      fin_update_manual_journal: {
+        Args: {
+          p_entry_date: string
+          p_expected_updated_at: string
+          p_journal_id: string
+          p_lines: Json
+          p_purpose: string
+          p_reason: string
+          p_reference: string
+        }
+        Returns: {
+          approval_round: number
+          created_at: string
+          currency: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          entry_date: string
+          id: string
+          journal_entry_id: string | null
+          journal_no: string | null
+          posted_at: string | null
+          purpose: string
+          reference: string
+          rejection_reason: string | null
+          requested_at: string
+          requested_by: string
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          tenant_id: string
+          total_credit: number
+          total_debit: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "fin_manual_journals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       fin_void_credit_note: {
         Args: {
           p_credit_note_id: string

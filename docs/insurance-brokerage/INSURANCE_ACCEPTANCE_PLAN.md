@@ -160,3 +160,13 @@ features shipped after that list was written.
 | E26 | Migration opening trial balance, policy/client/insurer/claim subledgers, banks and FX reconcile with zero unexplained material differences | Open | |
 
 No gate in this supplement is marked passed by owner confirmation alone.
+
+## Manual-journal interface follow-up (local evidence only)
+
+`MANUAL_JOURNAL_UI.md` records the governed register/editor/approval interface,
+round-aware queue repair, version-checked draft replacement and finite-amount
+guards, with local component and database regression evidence. Two new browser
+scenarios exist in `apps/web/e2e/manual-journals.spec.ts`, but have not been run
+locally; existing E2E CI will discover them. AE4, E24's full difference-report
+requirement, professional acceptance and production go-live stay open. The UI
+does not implement a new GL/subledger difference report or override owner policy.
