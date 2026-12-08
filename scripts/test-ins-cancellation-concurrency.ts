@@ -29,7 +29,7 @@ assert(
     host === 'localhost' ||
     host === '127.0.0.1' ||
     host === '::1' ||
-    host.startsWith('/'),
+    (host.startsWith('/') && !host.includes(',')),
   'Only local PostgreSQL is allowed',
 );
 const args = ['-XqAt', '-v', 'ON_ERROR_STOP=1'];

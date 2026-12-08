@@ -109,3 +109,25 @@ fresh 170-file SQL pass, and a synthetic restore/content-verification drill.
 This adds local changes beyond the original 166-file ZIP/patch; those original
 downloads are historical snapshots and do not include this follow-up. No push,
 deployment, live change, MFA behavior change or new professional/UAT approval.
+
+## Recovery-state verification follow-up
+
+`insurance-brokerage/RECOVERY_STATE_VERIFICATION.md` records the subsequent
+local tool-only pass: sequence-aware content manifests, read-only security
+baseline comparison, 10 real PostgreSQL scenarios and 19 no-database guard tests.
+No application migration or MFA behavior changed in that pass. The generated-type
+format fix was already made separately; the user reports its CI issue resolved.
+A matching synthetic restore still fails its security comparison, so real off-site
+recovery and independent acceptance remain open. Earlier ZIP/patch files remain
+snapshots of earlier work, not automatically updated downloads.
+
+## Manual-journal concurrency follow-up
+
+`insurance-brokerage/MANUAL_JOURNAL_CONCURRENCY.md` records 13 native
+PostgreSQL scenarios and nine no-database guard tests. Existing approval row
+locking serialized retries/competing decisions without an approval-function
+change. The pass separately reproduced maker withdrawal failing its own
+maker-checker CHECK; forward migration `20261205190000` fixes the withdrawal
+RPC's misuse of checker fields and adds an atomic withdrawal audit event.
+The CHECK, roles, RLS and MFA are unchanged. The local AE5 concurrency evidence
+is now present; UI/UAT and professional/production gates remain open.

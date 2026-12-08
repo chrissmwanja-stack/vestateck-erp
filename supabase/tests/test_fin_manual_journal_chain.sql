@@ -162,6 +162,7 @@ returns void language sql as $$
 $$;
 
 -- =====================================================================
+-- MANUAL_JOURNAL_CONCURRENCY_FIXTURE_READY
 -- §1 no stages configured: behaviour is exactly what it was before this migration
 -- =====================================================================
 do $$
@@ -619,6 +620,86 @@ begin
     (select count(*) from public.fin_manual_journal_approvals where journal_id = v_id) = 0,
     '§12 no approval row may appear except through fin_decide_manual_journal');
   raise notice 'PASS: §12 the approvals table is not writable by an ordinary authenticated user';
+end $$;
+
+-- Withdrawal is not a checker decision. It must remain usable by the maker
+-- without relaxing the independent table constraint against self-approval.
+do $$
+declare
+  v_id uuid;
+  v_row public.fin_manual_journals%rowtype;
+  v_actor uuid;
+  v_other_tenant uuid := gen_random_uuid();
+  v_other uuid := gen_random_uuid();
+begin
+  update public.workflow_stages set is_active=false where tenant_id=pg_temp.id('tenant') and applies_to='manual_journals';
+  for scenario in 1..3 loop
+    v_id := pg_temp.new_journal(1000,'withdrawal regression '||scenario);
+    if scenario >= 2 then perform pg_temp.submit(v_id); end if;
+    if scenario = 3 then
+      perform pg_temp.add_stage(1,'finance',0);
+      perform pg_temp.add_stage(2,'finance',0);
+      perform pg_temp.jwt(pg_temp.id('fin1'));
+      set local role authenticated;
+      perform public.fin_decide_manual_journal(v_id,'approve','first signature only');
+      reset role;
+    end if;
+
+    -- Finance entitlement is insufficient to withdraw another person's journal.
+    perform pg_temp.jwt(pg_temp.id('fin2'));
+    set local role authenticated;
+    perform pg_temp.expect_error(format('select public.fin_withdraw_manual_journal(%L,%L)',v_id,'Not my journal'),
+      'FIN_MANUAL_JOURNAL_FORBIDDEN','other finance user withdrawing');
+    reset role;
+    perform pg_temp.jwt(pg_temp.id('maker'));
+    set local role authenticated;
+    perform pg_temp.expect_error(format('select public.fin_withdraw_manual_journal(%L,%L)',v_id,'bad'),
+      'FIN_MANUAL_JOURNAL_REASON','withdrawal without adequate reason');
+    reset role;
+
+    -- The table-level maker-checker CHECK must still reject a maker decision.
+    begin
+      update public.fin_manual_journals set decided_by=requested_by where id=v_id;
+      raise exception 'FAIL: maker-checker CHECK was weakened';
+    exception when check_violation then null;
+    end;
+
+    -- Admin withdrawal also is not an approval: audit actor, not decided_by.
+    v_actor := case when scenario=2 then pg_temp.id('admin1') else pg_temp.id('maker') end;
+    perform pg_temp.jwt(v_actor);
+    set local role authenticated;
+    v_row := public.fin_withdraw_manual_journal(v_id,'  Cancel synthetic accrual  ');
+    perform pg_temp.expect_error(format('select public.fin_withdraw_manual_journal(%L,%L)',v_id,'Repeat withdrawal'),
+      'FIN_MANUAL_JOURNAL_STATE','duplicate withdrawal');
+    perform pg_temp.expect_error(format('select public.fin_decide_manual_journal(%L,%L,%L)',v_id,'approve','stale approval'),
+      'FIN_MANUAL_JOURNAL_STATE','approval after withdrawal');
+    reset role;
+    perform pg_temp.assert(v_row.status='withdrawn' and v_row.decided_by is null and v_row.decided_at is null,
+      'withdrawal must not manufacture a checker decision');
+    perform pg_temp.assert(v_row.rejection_reason='Cancel synthetic accrual','withdrawal reason must be trimmed');
+    perform pg_temp.assert((select count(*) from public.journal_entries where source_id=v_id)=0,'withdrawal must post nothing');
+    perform pg_temp.assert((select count(*) from public.fin_manual_journal_approvals where journal_id=v_id)=case when scenario=3 then 1 else 0 end,
+      'withdrawal must preserve any earlier signature and add none');
+    perform pg_temp.assert((select count(*) from public.platform_audit_events where target_id=v_id::text
+      and action='fin.manual_journal.withdrawn' and actor_id=v_actor
+      and reason='Cancel synthetic accrual' and "after"->>'status'='withdrawn'
+      and "before"->>'status'=case when scenario=1 then 'draft' else 'pending_approval' end)=1,
+      'exactly one withdrawal event must record actor, reason and before/after');
+  end loop;
+  raise notice 'PASS: withdrawal from draft, submitted and partially approved states; maker/admin authority, audit and preserved maker-checker CHECK';
+
+  insert into public.tenants(id,name) values(v_other_tenant,'Withdrawal other tenant');
+  insert into auth.users(id,email,aud,role) values(v_other,'withdraw-'||v_other||'@test.local','authenticated','authenticated');
+  insert into public.app_users(id,tenant_id,name,email,is_company_admin)
+    values(v_other,v_other_tenant,'Other admin','withdraw-'||v_other||'@test.local',true);
+  perform pg_temp.jwt(v_other);
+  set local role authenticated;
+  perform pg_temp.expect_error(format('select public.fin_withdraw_manual_journal(%L,%L)',v_id,'Cross tenant attempt'),
+    'FIN_MANUAL_JOURNAL_NOT_FOUND','cross-tenant admin withdrawing');
+  reset role;
+  perform pg_temp.assert(not has_function_privilege('anon','public.fin_withdraw_manual_journal(uuid,text)','EXECUTE'),
+    'anonymous role must not execute withdrawal');
+  raise notice 'PASS: cross-tenant withdrawal denied and anonymous EXECUTE remains closed';
 end $$;
 
 do $$ begin

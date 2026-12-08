@@ -8,7 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 const host = process.env.PGHOST ?? '';
 assert(!process.env.PGSERVICE && !process.env.PGSERVICEFILE && !process.env.PGHOSTADDR, 'Service/host-address overrides are forbidden');
 assert(/^[a-z0-9_]+_invitation_test$/.test(process.env.PGDATABASE ?? ''), 'Use a disposable *_invitation_test database');
-assert(host === '' || ['localhost','127.0.0.1','::1'].includes(host) || host.startsWith('/'), 'Only local PostgreSQL is allowed');
+assert(host === '' || ['localhost','127.0.0.1','::1'].includes(host) || (host.startsWith('/') && !host.includes(',')), 'Only local PostgreSQL is allowed');
 const args = ['-XqAt', '-v', 'ON_ERROR_STOP=1'];
 const quote = (s) => `'${s.replaceAll("'", "''")}'`;
 function sql(text) {
