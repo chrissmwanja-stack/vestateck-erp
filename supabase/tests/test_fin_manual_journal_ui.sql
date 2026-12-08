@@ -264,7 +264,30 @@ begin
   update public.gl_accounts set is_active=true,is_control_account=true where id=pg_temp.id('exp');
   perform pg_temp.jwt(pg_temp.id('maker')); set local role authenticated;
   perform pg_temp.expect_error(format('select public.fin_update_manual_journal(%L,%L,%L,current_date,%L,%L,%L::jsonb)',j,stamp,'Correct figures','Corrected quarterly accrual','EDIT-002',payload),'FIN_MANUAL_JOURNAL_CONTROL','control account without open item');
-  perform pg_temp.expect_error(format('select public.fin_update_manual_journal(%L,%L,%L,current_date+1,%L,%L,%L::jsonb)',j,stamp,'Correct figures','Corrected quarterly accrual','EDIT-002',payload),'FIN_MANUAL_JOURNAL_INPUT','future date edit');
+  reset role;
+
+  -- Remove the preceding control-account fault before testing the date.
+  update public.gl_accounts
+     set is_control_account = false
+   where id = pg_temp.id('exp');
+
+  perform pg_temp.jwt(pg_temp.id('maker'));
+  set local role authenticated;
+
+  -- Use the same business-date basis as the journal RPC.
+  perform pg_temp.expect_error(
+    format(
+      'select public.fin_update_manual_journal(%L,%L,%L,public.ins_local_today()+1,%L,%L,%L::jsonb)',
+      j,
+      stamp,
+      'Correct figures',
+      'Corrected quarterly accrual',
+      'EDIT-002',
+      payload
+    ),
+    'FIN_MANUAL_JOURNAL_INPUT',
+    'future date edit'
+  );
   reset role;
   perform pg_temp.assert((select count(*) from public.fin_manual_journal_lines where journal_id=j)=2,'security/input failures preserve old lines');
   perform pg_temp.assert((select count(*) from public.platform_audit_events where target_id=j::text and action='fin.manual_journal.edited')=0,'failed edits leave no audit success event');
