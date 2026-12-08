@@ -27,6 +27,11 @@ function run(command, args, database = source, input, expected = 0) {
 }
 const sql = (text, database = source) => run('psql', ['-XqAt', '-v', 'ON_ERROR_STOP=1'], database, text).stdout.trim();
 function cli(database, args, expected = 0) { return run(process.execPath, [tool, ...args], database, undefined, expected); }
+// The hosted-style Supabase postgres role is intentionally restricted. These
+// isolated catalog-drift/clone tests need the LOCAL stack administrator. Refuse
+// before any fixture write instead of granting privileges to application roles.
+assert.equal(sql('select rolsuper from pg_roles where rolname=current_user'), 't',
+  'Recovery integration requires a local superuser (Supabase CI: PGUSER=supabase_admin); do not broaden application/schema grants');
 // Tool's stronger connected-server check must pass BEFORE the first write/clone.
 cli(source, ['security-manifest', join(dir, 'preflight.json')]);
 assert.equal(sql('select current_database()'), source);

@@ -498,9 +498,12 @@ jobs:
           PGDATABASE: manual_approval_journal_test
         run: node scripts/test-manual-journal-concurrency.mjs
 
+      # This test creates sequences/clones and deliberately changes owners'
+      # security settings only in disposable databases. Supabase's postgres
+      # is restricted; use the local stack administrator, not broader grants.
       - name: Recovery content, sequence and permission-drift regressions
         env:
-          PGUSER: postgres
+          PGUSER: supabase_admin
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
           PGPORT: '54322'
