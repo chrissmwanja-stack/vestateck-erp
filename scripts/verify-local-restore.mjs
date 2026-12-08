@@ -8,6 +8,7 @@
 // prerequisites in the empty target first. Schema/data are restored atomically;
 // missing prerequisites, corrupt archives and mismatched content are fatal.
 import assert from 'node:assert/strict';
+import { assertLocalPostgresAddress } from './local-postgres-address.mjs';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, statSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -27,7 +28,7 @@ function localGuard() {
   assert(['', 'localhost', '127.0.0.1', '::1'].includes(host) || (host.startsWith('/') && !host.includes(',')), 'Only a local PostgreSQL host/socket is allowed');
   assert(/^[a-z0-9_]+_restore_test$/.test(process.env.PGDATABASE ?? ''), 'Use an explicit disposable *_restore_test database');
   assert.equal(sql('select current_database()'), process.env.PGDATABASE, 'Wrong target database');
-  assert.equal(sql("select inet_server_addr() is null or inet_server_addr() <<= inet '127.0.0.0/8' or inet_server_addr() = inet '::1'"), 't', 'Server is not local');
+  assertLocalPostgresAddress(sql("select coalesce(inet_server_addr()::text, '')"));
 }
 function manifest() {
   // All table-content reads share one consistent MVCC snapshot. The external pg_dump

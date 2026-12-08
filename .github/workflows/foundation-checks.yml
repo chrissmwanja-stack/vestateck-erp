@@ -131,7 +131,7 @@ jobs:
       # 2026-11-18 baseline, so this fails if coverage drops. Raise the floor
       # when it has risen; never lower it to get a PR through.
       - name: Recovery-tool connection safety guards (no database needed)
-        run: node --test scripts/verify-local-restore.test.mjs scripts/test-manual-journal-concurrency.test.mjs
+        run: node --test scripts/verify-local-restore.test.mjs scripts/test-manual-journal-concurrency.test.mjs scripts/local-postgres-address.test.mjs
 
       - name: Run unit tests with coverage
         run: npm run test:coverage --workspace=apps/web
@@ -419,6 +419,26 @@ jobs:
 
       - name: Start local stack
         run: bash scripts/ci-supabase-start.sh
+
+      # Client psql uses the published loopback port; inet_server_addr() can
+      # report the database container's bridge address after Docker NAT.
+      # Pin the actual local container, never allow a whole private subnet.
+      - name: Pin local database container address for safety checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t containers < <(docker ps --filter name=supabase_db_ --format '{{.ID}}')
+          [ "${#containers[@]}" = 1 ] || { echo "::error::Expected one local database container publishing 54322"; exit 1; }
+          docker port "${containers[0]}" 5432/tcp | grep -Eq '^(127\.0\.0\.1|0\.0\.0\.0|\[::\]|::):54322$' || { echo "::error::Local DB does not publish expected port 54322"; exit 1; }
+          address=$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{"\n"}}{{end}}' "${containers[0]}" | sed '/^$/d')
+          # Reject missing/multiple addresses or anything except one private IPv4.
+          LOCAL_DB_ADDRESS="$address" node --input-type=module -e '
+            import { assertLocalPostgresAddress } from "./scripts/local-postgres-address.mjs";
+            const address = process.env.LOCAL_DB_ADDRESS;
+            if (!address) throw new Error("Missing inspected container address");
+            assertLocalPostgresAddress(address, { PGHOST: "127.0.0.1", PGLOCAL_CONTAINER_ADDRESS: address });
+          '
+          printf 'PGLOCAL_CONTAINER_ADDRESS=%s\n' "$address" >> "$GITHUB_ENV"
 
       # A bare `create database` has no `extensions`, `auth` or `storage`
       # schemas (the baseline migration fails on `extensions`), so replaying

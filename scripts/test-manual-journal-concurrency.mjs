@@ -3,6 +3,7 @@
 // Commits isolated synthetic fixtures; drop the DISPOSABLE database afterwards.
 // Never points at a linked project. No application policies/definitions changed.
 import assert from 'node:assert/strict';
+import { assertLocalPostgresAddress } from './local-postgres-address.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -28,7 +29,7 @@ function sql(text) {
   return r.stdout.trim();
 }
 assert.equal(sql('select current_database()'), database, 'Wrong database');
-assert.equal(sql("select inet_server_addr() is null or inet_server_addr() <<= inet '127.0.0.0/8' or inet_server_addr()=inet '::1'"), 't', 'Server is not local');
+assertLocalPostgresAddress(sql("select coalesce(inet_server_addr()::text, '')"));
 const marker = '-- MANUAL_JOURNAL_CONCURRENCY_FIXTURE_READY';
 const source = readFileSync(new URL('../supabase/tests/test_fin_manual_journal_chain.sql', import.meta.url), 'utf8');
 assert.equal(source.split(marker).length, 2, 'SQL fixture marker missing or duplicated');
