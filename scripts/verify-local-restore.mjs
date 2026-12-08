@@ -28,7 +28,7 @@ function localGuard() {
   assert(['', 'localhost', '127.0.0.1', '::1'].includes(host) || (host.startsWith('/') && !host.includes(',')), 'Only a local PostgreSQL host/socket is allowed');
   assert(/^[a-z0-9_]+_restore_test$/.test(process.env.PGDATABASE ?? ''), 'Use an explicit disposable *_restore_test database');
   assert.equal(sql('select current_database()'), process.env.PGDATABASE, 'Wrong target database');
-  assertLocalPostgresAddress(sql("select coalesce(inet_server_addr()::text, '')"));
+  assertLocalPostgresAddress(sql("select coalesce(host(inet_server_addr()), '')"));
 }
 function manifest() {
   // All table-content reads share one consistent MVCC snapshot. The external pg_dump

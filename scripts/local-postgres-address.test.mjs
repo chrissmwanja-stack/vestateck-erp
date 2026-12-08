@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { assertLocalPostgresAddress as check } from './local-postgres-address.mjs';
 
@@ -22,5 +23,15 @@ for (const expected of ['203.0.113.8', '172.32.0.2', '172.15.0.2', '172.18.0.2,1
 for (const host of ['production.example.test', '/tmp', '', '127.0.0.1,production.example.test']) {
   test(`container pin cannot authorize PGHOST ${JSON.stringify(host)}`, () => {
     assert.throws(() => check('172.18.0.2', { PGHOST: host, PGLOCAL_CONTAINER_ADDRESS: '172.18.0.2' }), /explicit loopback/);
+  });
+}
+
+// PostgreSQL casts inet to text WITH /32 or /128. Keep these consumers
+// using host(inet) so exact IP comparison receives a bare address.
+for (const name of ['test-manual-journal-concurrency.mjs', 'verify-local-restore.mjs']) {
+  test(`${name} queries a bare PostgreSQL server address, not inet::text`, () => {
+    const source = readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
+    assert.match(source, /assertLocalPostgresAddress\(sql\("select coalesce\(host\(inet_server_addr\(\)\), ''\)"\)\)/);
+    assert.doesNotMatch(source, /inet_server_addr\(\)::text/);
   });
 }

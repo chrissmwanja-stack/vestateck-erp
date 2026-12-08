@@ -29,7 +29,7 @@ function sql(text) {
   return r.stdout.trim();
 }
 assert.equal(sql('select current_database()'), database, 'Wrong database');
-assertLocalPostgresAddress(sql("select coalesce(inet_server_addr()::text, '')"));
+assertLocalPostgresAddress(sql("select coalesce(host(inet_server_addr()), '')"));
 const marker = '-- MANUAL_JOURNAL_CONCURRENCY_FIXTURE_READY';
 const source = readFileSync(new URL('../supabase/tests/test_fin_manual_journal_chain.sql', import.meta.url), 'utf8');
 assert.equal(source.split(marker).length, 2, 'SQL fixture marker missing or duplicated');
