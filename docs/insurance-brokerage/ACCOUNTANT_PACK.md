@@ -8,8 +8,8 @@
 > UAT remain separate; no signature or production authorization was added.
 
 
-**Document version:** 2.0
-**Date:** 23 November 2026
+**Document version:** 2.1
+**Date:** 9 December 2026
 **Status:** Draft — for Accountant and Legal review
 **Supersedes:** `ACCOUNTANT_PACK_v1_superseded.md` (the 16 October 2026 pack, kept for history and not to be reviewed)
 **Companion documents:**
@@ -141,7 +141,7 @@ Selectable per insurer agreement.
 | `pro_rata_on_collection` | proportionally to premium collected | Dr 1110 · Cr 2020, released per receipt |
 | `on_insurer_settlement` | the insurer's item is settled | Dr 1110 · Cr 2020, then Dr 2020 · Cr 4000 |
 
-**Pro-rata worked example (the mode that is not built yet — B1)**
+**Pro-rata worked example (implemented; B1)**
 
 | Description | Amount |
 |---|---|
@@ -320,9 +320,10 @@ Excess rules are configurable by policy terms, class, insurer agreement and clai
 overrides require reasons and audit history. Recoveries cover overpayments, third-party recoveries,
 insurer underpayments, instalment recoveries, disputes and authorised write-offs.
 
-Beneficiaries, death claims, instalments, extended stages and recoveries are all unbuilt — B10,
-B5, B8. They are in the register precisely so that approving this section is not mistaken for
-certifying them.
+Beneficiaries, death claims and instalment settlements (B10), the extended claim-stage model (B5),
+and claim recoveries/write-offs (B8) are implemented and have SQL regression coverage. They remain
+subject to independent UAT and accountant approval of the accounting treatment; implementation is
+not acceptance.
 
 ### 7.8 Confirmations required
 
@@ -559,6 +560,14 @@ standard-rated. Classification, not a company-wide switch, governs the treatment
 Fees invoiced before 17 November 2026 under the old 18% treatment keep their VAT, because that
 output tax was declared.
 
+**Tax clarification for review (9 December 2026).** The current policy default is that brokerage
+fees are VAT-exempt; that does not settle withholding tax. The withholding treatment for a
+client-paid brokerage fee (DR-15) remains open, including the correct statutory provision, rate,
+exceptions and effective date. Withholding on commission paid by an insurer to the brokerage
+(DR-16/DR-21) also remains open. The 10% agent-commission treatment must not be automatically
+extended to either of those different payment relationships. No new client-fee or insurer-paid
+broker-commission WHT rule is approved by this document.
+
 ### 12.3 Intermediary commission taxation
 
 Treatment is configurable per agreement; the system does not assume every intermediary commission
@@ -645,15 +654,14 @@ Three things to know before go-live:
   company as an argument, and a logged wrapper that loops over every company that has insurance
   enabled, records a per-company failure and continues rather than abandoning the rest. A job
   that stops at the first company is a job that stops protecting everyone after it.
-- **A deliberate behaviour change has been approved, and it is recorded as one.** Commission
-  transfers now serialise on the policies that have earned commission before any position is read, so
-  two simultaneous transfers cannot each find enough free client money and together overdraw it. It
-  makes no action unavailable that was available in a normal single-user run — the second caller waits,
-  then is judged against the position the first one left — and the refusal it produces is the existing
-  position test, not a new one. An over-transfer is corrected exactly as before, by moving the money
-  back; the lock ends with the transaction and cannot be left switched on. §16.3 **AE1** carries the
-  specification, and one thing it does not carry is a two-connection test: none has been run, so the
-  lock is correct by reading and unproven by execution.
+- **A deliberate behaviour change has been approved, and it is recorded as one.** Commission transfers now take a transaction-scoped advisory lock keyed to the tenant before
+  reading the shared client-money position. This is deliberately broader than a policy-row lock:
+  different policies and banks can compete for the same tenant-wide free position. Transfers within
+  one tenant serialize; different tenants use different lock keys. The lock is released automatically
+  on commit or rollback. The function also refuses isolation levels other than READ COMMITTED,
+  because a repeatable-read snapshot would not refresh after waiting. The compatibility restriction
+  and conservative tenant-wide contention require independent review; this is not evidence that every
+  other client-money writer participates in the same lock.
 - **Two guards in the transfer function were found present but unreachable, and are now live.**
   Both would have read as working controls in review. The "account holds the money" test compared
   against a total that had not been computed yet, so it evaluated to unknown and never refused; and
@@ -687,11 +695,14 @@ database. The probes above used the minimum table scaffolding a guard needs, so 
 document creation and persistence, financial postings, related-record updates, rollback and failure
 handling, permissions across the workflow, or completion through the user interface.
 
-One further limit is worth stating because it is easy to mistake for proof. The lock described in §14.3
-is a **concurrency** property, and every environment used to verify this branch had a single database
-session. A single session cannot demonstrate a lock: it will pass whether the lock is there or not. The
-lock is correct by reading and by PostgreSQL's documented semantics for `SELECT … FOR UPDATE`, and a
-two-connection test is outstanding.
+The concurrency property has now been exercised with two real PostgreSQL sessions on different
+policies sharing one tenant-wide free position. Before the fix, both transfers posted against the
+same stale free balance. After the fix, one posts and the other is refused; after the position is
+legitimately replenished, the remaining earned commission can transfer. A repeatable-read caller is
+refused before a transfer row is created. The runner is wired into the insurance-concurrency CI job;
+local execution is recorded in `FINANCIAL_RECOVERY_EVIDENCE.md`. The latest main-branch CI snapshot
+also reports the insurance-concurrency check green. Independent review, full hosted Supabase
+verification and business UAT remain outstanding.
 
 **Open for the accountant:** the free-money figure treats receivables from insurers
 (`insurer_claim_receivable`, `commission_receivable`) as calls on client money alongside
@@ -735,8 +746,8 @@ is filled only when the appointed reviewer has signed that item in section 18.
 |---|---|---|---|---|---|---|
 | **A1** | Premium recognition and pre-binding advances | accountant | Partly built | — | UAT acceptance | — |
 | **A2** | Insurer settlement: gross basis and net exceptions | accountant + legal | Built | `ins.insurer_remittance_basis` = **gross_premium** | production go-live | `test_ins_settlement_basis.sql`<br>`test_ins_commission.sql` |
-| **A3** | Commission recognition methods | accountant | Partly built | `ins.commission_recognition` = **explicit_per_agreement** *(not yet implemented)* | UAT acceptance | `test_ins_commission_recognition_mode.sql`<br>`test_ins_commission_on_premium_collection.sql`<br>`test_ins_commission_pro_rata.sql`<br>`test_ins_insurer_commission_terms.sql` |
-| **A4** | Partial collection and commission clawbacks | accountant | Partly built | `ins.commission_recognition` = **pro_rata_on_collection** *(not yet implemented)* | UAT acceptance | `test_ins_commission_pro_rata.sql`<br>`test_ins_cancellation_posting.sql` |
+| **A3** | Commission recognition methods | accountant | Built | — | UAT acceptance | `test_ins_commission_recognition_mode.sql`<br>`test_ins_commission_on_premium_collection.sql`<br>`test_ins_commission_pro_rata.sql`<br>`test_ins_insurer_commission_terms.sql` |
+| **A4** | Partial collection and commission clawbacks | accountant | Built | `ins.commission_recognition` = **pro_rata_on_collection** | UAT acceptance | `test_ins_commission_pro_rata.sql`<br>`test_ins_cancellation_posting.sql` |
 | **A5** | Co-insurance accounting | accountant | Built | — | production go-live | `test_ins_coinsurance_charges.sql` |
 | **A6** | Cancellation, refunds and return premium | accountant | Built | `ins.cancellation_treatment` = **pro_rata_refund** | production go-live | `test_ins_cancellation_calculation.sql`<br>`test_ins_cancellation_posting.sql`<br>`test_ins_cancellation_cash.sql` |
 | **A7** | Claims accounting and recoveries | accountant | Partly built | — | production go-live | `test_ins_claim_payments.sql`<br>`test_ins_claim_reserve_revisions.sql`<br>`test_ins_claim_documents.sql` |
@@ -775,7 +786,7 @@ item blocking "UAT acceptance" must be complete before the business signs UAT.
 | **B10** | Beneficiaries, death claims and instalment settlements (built) | built | A7 | UAT acceptance | A death claim records the representative and beneficiaries; percentages must total 100%; a disputed share is held while undisputed shares pay; a second instalment reduces the balance without a new claim accrual. |
 | **B11** | Non-cash party-balance movement (dispositions) -- built | built | B2 | production go-live | A release of 250,000 leaves 2040 down by 250,000 and AR down by 250,000 with the bank unchanged; the open item shows the consumption; over-release is refused; a write-off reduces 2030 into the named expense account; commission accounts are refused; a control account cannot be the counterparty; a disposition cannot be edited or deleted. |
 | **B12** | Multi-level approval for manual journals (built, executed) | built | A10, A11 | production go-live | A journal routed to level 3 posts nothing until three distinct entitled people have approved, in order; one signature at level 1 does not post it; the raiser cannot sign any level; the same person cannot sign two levels; a level whose role nobody holds is reported as unconfigured and a company administrator can unblock it; a missing stage in the sequence is refused rather than signed by anyone; a rejection at any level rejects the journal and posts nothing. |
-| **B13** | Transfer preconditions and shared-position locking (local execution evidenced; independent review/CI/UAT pending) | built | A12 | production go-live | An entry already sitting on a posted transfer is refused when named by a new transfer; the entry selection and its locks happen in one statement; and a clean transfer, including the no-entries pool path, is unaffected. |
+| **B13** | Transfer preconditions and shared-position locking (local execution evidenced; independent review/CI/UAT pending) | built | A12 | production go-live | Two distinct policies compete for one tenant-wide free client-money position: only one transfer may post; the second is refused against the refreshed position, leaves its commission earned, and can succeed after the position is legitimately replenished. A repeatable-read caller is refused; rollback releases the transaction-scoped tenant lock. Also retain duplicate-entry, clean-transfer and no-entries pool-path checks. |
 | **B14** | Currency in the approval routing key (built, partly exercised) | built | A11 | production go-live | A USD-configured tier does not route a UGX journal; an untrimmed or lowercase currency code still matches; and a caller that supplies no currency matches only any-currency stages, so a tier can never be applied to the wrong money. |
 | **B15** | Correct and resubmit a rejected manual journal, scoped by approval round (built, executed) | built | A10, A11 | production go-live | A rejected journal can be reopened by its raiser with a reason and resubmitted; the corrected round counts zero prior approvals; the rejected round's approvals and rejection remain on record; the same people may sign the corrected round; and the raiser still cannot approve it. |
 
@@ -893,7 +904,7 @@ _______________________________________________________________________
 | 7 | The register is machine-readable and CI validates settings against implemented values | `signoff-register.json` + two scripts |
 | 8 | Sign-off is for the production accounting policy, with UAT acceptance and go-live as separate gates | §1 |
 
-## Appendix B — the five open questions, now answered
+## Appendix B — the five open questions, answered by the reviewing accountant on 22 November 2026
 
 These were accounting-policy choices. The software made each one *expressible* without
 choosing it, because guessing would have been the software writing policy — the thing this
