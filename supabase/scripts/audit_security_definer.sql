@@ -15,6 +15,12 @@
 -- function unless the migration revokes it, so a forgotten REVOKE shows up
 -- here instead of in production. Everything else is printed for review.
 --
+-- HIGH rows with takes_tenant_id = true and has_guard = false are read-only
+-- cross-tenant getters (a user of company A passes company B's id). They do not
+-- fail CI by themselves, but CI prints them as ::warning:: annotations so they
+-- are visible on the PR. ins_price_charges_for was in exactly this state until
+-- 20261205120000. Fix with REVOKE, or add an assert_tenant_access() call.
+--
 -- Signals (all heuristic, from pg_proc.prosrc):
 --   takes_tenant_id : an argument named like *tenant_id*
 --   mutates         : body contains insert/update/delete/truncate/alter/drop
@@ -28,7 +34,7 @@ with fn as (
          p.prorettype = 'pg_catalog.trigger'::regtype as trigger_fn,
          coalesce(pg_get_function_arguments(p.oid) ~* 'tenant_id', false) as takes_tenant_id,
          p.prosrc ~* '\m(insert\s+into|update\s+\S+\s+set|delete\s+from|truncate|alter\s|drop\s|execute\s+format)' as mutates,
-         p.prosrc ~* '(get_my_tenant_id|effective_user_id|auth\.uid|is_platform_admin|require_platform_admin|has_module_role|can_access_finance|is_finance_team_member|is_company_admin|is_tenant_admin|is_hr_team_member|is_it_support|has_po_access|has_receipt_access|is_payroll_approver|platform_admin_bypass|assert_tenant_access|auth\.role|current_user)' as has_guard,
+         p.prosrc ~* '(get_my_tenant_id|effective_user_id|auth\.uid|is_platform_admin|require_platform_admin|has_module_role|can_access_finance|is_finance_team_member|is_company_admin|is_tenant_admin|is_hr_team_member|is_it_support|has_po_access|has_receipt_access|is_payroll_approver|platform_admin_bypass|platform_admin_mfa_gate|assert_tenant_access|auth\.role|current_user)' as has_guard,
          has_function_privilege('anon', p.oid, 'EXECUTE') as anon_exec,
          has_function_privilege('authenticated', p.oid, 'EXECUTE') as auth_exec
   from pg_proc p

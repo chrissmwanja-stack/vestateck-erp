@@ -19246,6 +19246,18 @@ export type Database = {
         Returns: undefined
       }
       fin_ledger_currency: { Args: { p_tenant_id: string }; Returns: string }
+      fin_manual_journal_chain_state_for_me: {
+        Args: { p_journal_id: string }
+        Returns: {
+          approved_levels: number
+          complete: boolean
+          gap_levels: number
+          next_level: number
+          next_role: string
+          next_stage_id: string
+          required_level: number
+        }[]
+      }
       fin_manual_journal_check_control_lines: {
         Args: { p_journal_id: string }
         Returns: undefined
@@ -19534,6 +19546,48 @@ export type Database = {
           total_credit: number
           total_debit: number
         }[]
+      }
+      fin_update_manual_journal: {
+        Args: {
+          p_entry_date: string
+          p_expected_updated_at: string
+          p_journal_id: string
+          p_lines: Json
+          p_purpose: string
+          p_reason: string
+          p_reference: string
+        }
+        Returns: {
+          approval_round: number
+          created_at: string
+          currency: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          entry_date: string
+          id: string
+          journal_entry_id: string | null
+          journal_no: string | null
+          posted_at: string | null
+          purpose: string
+          reference: string
+          rejection_reason: string | null
+          requested_at: string
+          requested_by: string
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          tenant_id: string
+          total_credit: number
+          total_debit: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "fin_manual_journals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       fin_void_credit_note: {
         Args: {
