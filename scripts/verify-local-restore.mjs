@@ -93,13 +93,13 @@ function securityManifest() {
 // application boundaries immediately; ownership remains a separate review
 // because the archive intentionally uses --no-owner.
 function verifyCriticalRestoredPrivileges() {
-  const actual = JSON.parse(sql(\`select json_build_object(
+  const actual = JSON.parse(sql(`select json_build_object(
     'anon_accept_invite', has_function_privilege('anon', 'public.accept_invitation_atomic(uuid)', 'EXECUTE'),
     'authenticated_accept_invite', has_function_privilege('authenticated', 'public.accept_invitation_atomic(uuid)', 'EXECUTE'),
     'service_accept_invite', has_function_privilege('service_role', 'public.accept_invitation_atomic(uuid)', 'EXECUTE'),
     'authenticated_app_users_select', has_table_privilege('authenticated', 'public.app_users', 'SELECT'),
     'anon_app_users_select', has_table_privilege('anon', 'public.app_users', 'SELECT')
-  );\`));
+  );`));
   const expected = {
     anon_accept_invite: false,
     authenticated_accept_invite: false,
