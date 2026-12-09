@@ -37,7 +37,7 @@ row in the same PR. Dates and migration numbers are evidence, not narrative: put
 
 | Area | Status | Evidence | Known gaps |
 |---|---|---|---|
-| Governed manual-journal UI (cross-module finance surface) | Built, locally tested; browser/UAT pending | `MANUAL_JOURNAL_UI.md`, `ManualJournals.tsx`, `test_fin_manual_journal_ui.sql`, `manual-journals.spec.ts` | New editor migration not deployed; browser spec is written/discovered but not run locally. No independent UAT claim. |
+| Governed manual-journal UI (cross-module finance surface) | Built, locally tested; merged to main in PR #81; browser/UAT pending | `MANUAL_JOURNAL_UI.md`, `ManualJournals.tsx`, `test_fin_manual_journal_ui.sql`, `manual-journals.spec.ts`, `20261205200000`, `20261205210000` | PR #81 merged 9 Dec 2026; latest push-triggered E2E run `48290127828` was still in progress at reconciliation. Deployment and independent UAT are not verified |
 | Clients, KYC decisions, insurers, product lines, intermediaries | Built, tested | `test_ins_core.sql`, `test_ins_intermediaries.sql`, `clientKyc.test.ts` | Client merge, groups, account-per-client: **Not started** |
 | Insured-risk register, motor certificate stock | Built, tested | `20261017100000`, `test_ins_risk_register.sql`, `test_ins_product_line_certificate.sql` | |
 | Quotation and placement | Built, tested | `20261106170000`, `20261107120000`, `test_ins_quotes.sql` | |

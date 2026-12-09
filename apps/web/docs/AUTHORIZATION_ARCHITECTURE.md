@@ -3,7 +3,7 @@
 **Status:** architecture reference; not a live-production security attestation.
 
 **Last reconciled:** 9 December 2026 against `main` at
-`a99f713191baf39704a71af5de5f5c712f84e00b`. The foundational rules below were
+`ed99689ceaf378d8392e1bc9224394e328ff002b`. The foundational rules below were
 originally derived from production definitions on 1 October 2026 and subsequent
 migrations/tests. The later additions listed here have **not** been independently
 verified against the live production catalog in this reconciliation. Run

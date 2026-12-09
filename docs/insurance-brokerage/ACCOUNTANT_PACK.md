@@ -560,13 +560,12 @@ standard-rated. Classification, not a company-wide switch, governs the treatment
 Fees invoiced before 17 November 2026 under the old 18% treatment keep their VAT, because that
 output tax was declared.
 
-**Tax clarification for review (9 December 2026).** The current policy default is that brokerage
-fees are VAT-exempt; that does not settle withholding tax. The withholding treatment for a
-client-paid brokerage fee (DR-15) remains open, including the correct statutory provision, rate,
-exceptions and effective date. Withholding on commission paid by an insurer to the brokerage
-(DR-16/DR-21) also remains open. The 10% agent-commission treatment must not be automatically
-extended to either of those different payment relationships. No new client-fee or insurer-paid
-broker-commission WHT rule is approved by this document.
+**Tax clarification for review (9 December 2026).** Brokerage fees are VAT-exempt by default;
+that does not settle withholding tax. WHT on a client-paid brokerage fee (DR-15) remains open,
+including the correct statutory provision, rate, exceptions and effective date. WHT on commission
+paid by an insurer to the brokerage (DR-16/DR-21) also remains open. Do not automatically extend
+the 10% agent-commission treatment to either different payment relationship. No new rule for
+client-fee or insurer-paid broker-commission WHT is approved here.
 
 ### 12.3 Intermediary commission taxation
 
