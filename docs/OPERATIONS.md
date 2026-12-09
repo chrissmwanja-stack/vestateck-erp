@@ -136,10 +136,12 @@ baseline or change grants. A mismatch produces a FAIL result and a nonzero exit;
 it must not be dismissed just because data matched. Definition fingerprints can
 also flag equivalent PostgreSQL reparse/formatting changes: review, do not blindly
 rebaseline. The tool still does **not** verify storage object bytes, actual secrets,
-login or production RPO/RTO. In particular the backup workflow intentionally
-excludes ACLs/owners; the local archive test passed data/sequence checks but FAILED
-its security comparison. Reconcile from reviewed migration/config sources and
-exercise allowed/denied permissions before allowing any user access. See
+login or production RPO/RTO. In particular, the earlier synthetic archive was created/restored with `--no-privileges`,
+so it omitted ACLs/default ACLs; content and sequence checks passed but its security
+comparison FAILED. The backup and restore commands now retain ACLs/default ACLs while
+remapping object owners. A fresh synthetic archive restore and full security audit are
+still required before treating the revised process as verified. Review owner remapping,
+then exercise allowed/denied permissions before allowing any user access. See
 [recovery-state verification](insurance-brokerage/RECOVERY_STATE_VERIFICATION.md)
 for coverage, limits, integration commands and the local-only connection guards.
 
