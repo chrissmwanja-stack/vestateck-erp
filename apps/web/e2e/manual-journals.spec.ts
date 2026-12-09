@@ -1,10 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
-import { loginAs, type TestAccountKey } from './utils/auth';
+import { loginAs, logout, type TestAccountKey } from './utils/auth';
 
 // Local seeded stack only (the existing E2E workflow supplies disposable accounts).
 // No service-role calls, SQL setup, bypassed approvals or table writes from this spec.
 const path = '/financial-management/manual-journals';
 async function as(page: Page, actor: TestAccountKey) {
+  // Switching actors: end the previous session first (as the other multi-user specs do),
+  // so /login never races a surviving session.
+  if (await page.getByRole('button', { name: 'Sign out' }).isVisible()) await logout(page);
   await loginAs(page, actor);
   await page.goto(path);
   await expect(page.getByRole('heading', { name: 'Manual journals', exact: true })).toBeVisible();
