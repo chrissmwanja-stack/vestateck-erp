@@ -327,7 +327,7 @@
         "supabase/tests/test_bank_reconciliation.sql",
         "supabase/tests/test_ins_policy_cash.sql"
       ],
-      "note": "Segregation is enforced in the schema and the daily client-money position/shortage and missed-reconciliation functions have scheduled-job definitions. The client-money control SQL scenario and the two-session commission-transfer race have local regression evidence (see FINANCIAL_RECOVERY_EVIDENCE.md). Status remains partial because actual deployed scheduler execution/alert delivery, independent daily preparer-review evidence and a staging operational drill have not been verified. The synthetic restore's security comparison also failed; recovery permissions must be rebuilt and tested before recovered access.",
+      "note": "Segregation is enforced in the schema. The daily client-money position/shortage and missed-reconciliation functions have scheduled pg_cron job definitions, and the client-money control SQL scenario plus two-session commission-transfer race have local regression evidence (see FINANCIAL_RECOVERY_EVIDENCE.md). Status remains partial because actual deployed scheduler execution/alert delivery, independent daily preparer-review evidence and a staging operational drill have not been verified. The synthetic restore's security comparison also failed; recovery permissions must be rebuilt and tested before recovered access.",
       "reviewed_at": null
     },
     {
@@ -695,7 +695,7 @@
       ],
       "acceptance": "A recovery is raised against a claim, allocated when received, and never touches commission accounts; a write-off requires approval and posts to an identifiable account.",
       "blocks": "production_golive",
-      "note": "Both halves are built. Write-offs: ins_write_off_claim charges the claim payable to a named expense account (20261124010500). Recoveries: ins_claim_recoveries, raised as a SEPARATE receivable with its own payer rather than as a negative claim -- an insurer underpayment is not owed by the client, and re-pricing the claim would disturb every report already relying on the approved amount. The test asserts raising a recovery leaves the approved amount and the accrual count unchanged. Commission accounts (4000/2020/1110) are refused by name at raise, per pack 7.7. Receiving goes through the ordinary settlement path so every cash guard applies. Writing off a recovery charges the loss back to the account it was credited to when raised (stored on the row, no default), so the net result on that account tells the truth. OPEN QUESTION Q4 in Appendix B: which account absorbs a recovery credit -- the code takes it as an argument.",
+      "note": "Both implementation halves exist: ins_write_off_claim posts a claim payable write-off to the configured expense role, and ins_claim_recoveries records a separate recovery receivable with its own payer; receiving uses the ordinary settlement path and write-off uses the account recorded on the recovery. SQL evidence is listed below. Accountant decision Q4 in ACCOUNTANT_PACK.md Appendix B selects the same contra-claims-expense account as Q1; this remains subject to formal accountant sign-off and independent UAT.",
       "evidence": [
         "supabase/migrations/20261124010700_ins_claim_recoveries.sql",
         "supabase/tests/test_ins_claim_recoveries.sql",
