@@ -53,6 +53,9 @@ function TopNav() {
         </Tooltip>
         {session && (
           <>
+            <Button color="inherit" component={RouterLink} to="/financial-management/manual-journals">
+              Journals
+            </Button>
             <Button color="inherit" component={RouterLink} to="/delegations">
               Delegations
             </Button>

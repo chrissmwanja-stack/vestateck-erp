@@ -229,6 +229,44 @@ try {
     denied(await race(decide(c,c.one),decide(c,c.two), { secondIsolation:'repeatable read' }), '40001');
     posted(c,1); pass('repeatable-read competitor fails serialization rather than duplicating posting');
   }
+  // Draft editor uses the same parent-row lock as submission. Its optimistic
+  // timestamp token is captured before either session begins, never re-read
+  // inside the competitor (which would conceal lost updates).
+  function editableFixture() {
+    const c = fixture();
+    exec(`${asUser(c.one)} select public.fin_decide_manual_journal('${c.journal}','reject','Correct synthetic figures');`);
+    exec(reopen(c));
+    return c;
+  }
+  function editDraft(c, amount = 200000) {
+    const token = sql(`select updated_at from public.fin_manual_journals where id='${c.journal}'`);
+    const rows = JSON.parse(sql(`select json_agg(json_build_object('gl_account_id',gl_account_id,'debit',case when debit>0 then ${amount} else 0 end,'credit',case when credit>0 then ${amount} else 0 end) order by line_no) from public.fin_manual_journal_lines where journal_id='${c.journal}'`));
+    return `${asUser(c.maker)} select public.fin_update_manual_journal('${c.journal}',${quote(token)},'Correct fixture amount',current_date,'Corrected synthetic journal','RACE-EDIT',${quote(JSON.stringify(rows))}::jsonb);`;
+  }
+  {
+    const c = editableFixture(), first = editDraft(c), second = editDraft(c,300000);
+    denied(await race(first,second),'FIN_MANUAL_JOURNAL_STALE');
+    assert.equal(sql(`select total_debit from public.fin_manual_journals where id='${c.journal}'`),'200000');
+    unposted(c,'draft',1); pass('concurrent draft edits serialize and stale replacement cannot overwrite winning figures');
+  }
+  {
+    const c = editableFixture(), edit = editDraft(c);
+    denied(await race(submit(c),edit),'FIN_MANUAL_JOURNAL_STATE');
+    unposted(c,'pending_approval',1); pass('submission wins; blocked editor cannot change submitted figures');
+  }
+  {
+    const c = editableFixture();
+    const b=await race(editDraft(c),submit(c)); assert.equal(b.code,0,b.err);
+    unposted(c,'pending_approval',1);
+    assert.equal(sql(`select total_debit from public.fin_manual_journals where id='${c.journal}'`),'200000');
+    exec(decide(c,c.two)); posted(c,1); pass('draft edit wins; blocked submission rechecks corrected figures before approval');
+  }
+  {
+    const c = editableFixture(), first = editDraft(c), second = editDraft(c,300000);
+    const b=await race(first,second,{rollback:true});assert.equal(b.code,0,b.err);
+    assert.equal(sql(`select total_debit from public.fin_manual_journals where id='${c.journal}'`),'300000');
+    unposted(c,'draft',1); pass('rolled-back draft edit leaves original token valid for waiting replacement');
+  }
   console.log(`ALL PASS: ${passed} real manual-journal scenarios. Fixtures committed only in ${database}; drop that disposable DB after inspection.`);
 } finally {
   const remaining = [...active];

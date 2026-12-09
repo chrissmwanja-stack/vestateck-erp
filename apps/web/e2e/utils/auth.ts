@@ -78,7 +78,10 @@ export async function loginAs(page: Page, key: TestAccountKey) {
   // survived the reload, the form is replaced mid-fill and the test would
   // otherwise sit on a Password field that never comes back until the whole
   // test times out. Detect that state, sign out, and carry on.
-  await expect(password.or(signOut)).toBeVisible({ timeout: 15_000 });
+  // .first(): while a surviving session is being redirected, the login form and the
+  // app shell's Sign out button can both be on screen for a moment, and a bare .or()
+  // locator then fails strict mode instead of falling through to the sign-out branch.
+  await expect(password.or(signOut).first()).toBeVisible({ timeout: 15_000 });
   if (await signOut.isVisible()) {
     await signOut.click();
     await expect(page.getByLabel('Email')).toBeVisible({ timeout: 10_000 });

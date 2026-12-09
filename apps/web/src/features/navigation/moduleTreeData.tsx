@@ -251,6 +251,7 @@ export const portals: Portal[] = [
           { id: "edit-invoice", label: "Edit Invoice", icon: <ReceiptLong fontSize="small" />, to: "/financial-management/invoices/edit-invoice" },
         ],
       },
+      { id: "manual-journals", label: "Manual Journals", icon: <ReceiptLong fontSize="small" />, to: "/financial-management/manual-journals" },
       { id: "expenditure-slips", label: "Expenditure Slips", icon: <ReceiptLong fontSize="small" />, to: "/financial-management/expenditure-slips" },
       {
         id: "cash-and-bank-operations",
