@@ -19246,6 +19246,18 @@ export type Database = {
         Returns: undefined
       }
       fin_ledger_currency: { Args: { p_tenant_id: string }; Returns: string }
+      fin_manual_journal_chain_state_for_me: {
+        Args: { p_journal_id: string }
+        Returns: {
+          approved_levels: number
+          complete: boolean
+          gap_levels: number
+          next_level: number
+          next_role: string
+          next_stage_id: string
+          required_level: number
+        }[]
+      }
       fin_manual_journal_check_control_lines: {
         Args: { p_journal_id: string }
         Returns: undefined

@@ -87,7 +87,7 @@ export default function ManualJournals() {
       ]);
       for (const r of [row, lines, approvals]) if (r.error) throw r.error;
       if (!row.data) throw new Error('Journal no longer available.');
-      const chain = await supabase.rpc('platform_manual_journal_chain_state', { p_tenant_id: row.data.tenant_id, p_journal_id: id });
+      const chain = await supabase.rpc('fin_manual_journal_chain_state_for_me', { p_journal_id: id });
       if (chain.error) throw chain.error;
       if (request !== detailGeneration.current || subject !== identity.current) return;
       setDetail({ journal: row.data, lines: lines.data ?? [], approvals: approvals.data ?? [], chain: chain.data?.[0] ?? null }); setDetailReady(true);

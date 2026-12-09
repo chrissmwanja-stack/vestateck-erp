@@ -317,4 +317,35 @@ do $$ begin
   perform pg_temp.assert(has_function_privilege('authenticated','public.fin_update_manual_journal(uuid,timestamptz,text,date,text,text,jsonb)','EXECUTE'),'authenticated RPC surface exists');
   raise notice 'PASS: editor execute grants remain governed';
 end $$;
+-- The detail panel reads approval progress through a caller-scoped entry point: the tenant
+-- comes from the session, a foreign tenant's journal looks like a missing one, and the
+-- tenant-id helper stays revoked (20261205140000).
+do $$
+declare j uuid; other_tenant uuid:=gen_random_uuid(); other_actor uuid:=gen_random_uuid(); n int;
+begin
+  update public.workflow_stages set is_active=false where tenant_id=pg_temp.id('tenant') and applies_to='manual_journals';
+  j:=pg_temp.new_journal(500,'chain state for me');
+  insert into public.tenants(id,name) values(other_tenant,'Chain state other company');
+  insert into auth.users(id,email,aud,role) values(other_actor,'chain-'||other_actor||'@test.local','authenticated','authenticated');
+  insert into public.app_users(id,tenant_id,name,email,is_company_admin) values(other_actor,other_tenant,'Other admin','chain-'||other_actor||'@test.local',true);
+
+  perform pg_temp.jwt(pg_temp.id('maker')); set local role authenticated;
+  select count(*) into n from public.fin_manual_journal_chain_state_for_me(j);
+  perform pg_temp.assert(n=1,'own-company journal returns its chain state');
+  select count(*) into n from public.fin_manual_journal_chain_state_for_me(gen_random_uuid());
+  perform pg_temp.assert(n=0,'unknown journal returns nothing');
+  select count(*) into n from public.fin_manual_journal_chain_state_for_me(null);
+  perform pg_temp.assert(n=0,'null journal returns nothing');
+  reset role;
+
+  perform pg_temp.jwt(other_actor); set local role authenticated;
+  select count(*) into n from public.fin_manual_journal_chain_state_for_me(j);
+  perform pg_temp.assert(n=0,'another company, even as its admin, sees nothing');
+  reset role;
+
+  perform pg_temp.assert(not has_function_privilege('anon','public.fin_manual_journal_chain_state_for_me(uuid)','EXECUTE'),'anonymous cannot call the wrapper');
+  perform pg_temp.assert(has_function_privilege('authenticated','public.fin_manual_journal_chain_state_for_me(uuid)','EXECUTE'),'signed-in users can call the wrapper');
+  perform pg_temp.assert(not has_function_privilege('authenticated','public.platform_manual_journal_chain_state(uuid,uuid)','EXECUTE'),'tenant-id helper stays revoked from signed-in users');
+  raise notice 'PASS: chain state is caller-scoped, cross-company callers see nothing, tenant-id helper stays revoked';
+end $$;
 rollback;

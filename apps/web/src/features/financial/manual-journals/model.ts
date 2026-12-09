@@ -5,7 +5,7 @@ export type JournalLine = Tables<'fin_manual_journal_lines'>;
 export type Approval = Tables<'fin_manual_journal_approvals'>;
 export type Account = Pick<Tables<'gl_accounts'>, 'id' | 'account_code' | 'name' | 'is_control_account' | 'is_active'>;
 export type QueueItem = Database['public']['Functions']['fin_manual_journals_awaiting_me']['Returns'][number];
-export type Chain = Database['public']['Functions']['platform_manual_journal_chain_state']['Returns'][number];
+export type Chain = Database['public']['Functions']['fin_manual_journal_chain_state_for_me']['Returns'][number];
 export interface LineInput { key: string; account: string; debit: string; credit: string; description: string; sourceType: string; sourceId: string }
 export interface DraftInput { date: string; purpose: string; reference: string; reason: string; lines: LineInput[] }
 export const blankLine = (): LineInput => ({ key: crypto.randomUUID(), account: '', debit: '', credit: '', description: '', sourceType: '', sourceId: '' });

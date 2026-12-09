@@ -39,7 +39,7 @@ beforeEach(() => {
     if (name === 'get_my_tenant_id') return { data: 't1', error: null };
     if (name === 'fin_ledger_currency') return { data: 'UGX', error: null };
     if (name === 'fin_manual_journals_awaiting_me') return { data: queue, error: null };
-    if (name === 'platform_manual_journal_chain_state') return { data: [{ next_level: 1, required_level: 2, next_role: 'manager', gap_levels: 0, complete: false }], error: null };
+    if (name === 'fin_manual_journal_chain_state_for_me') return { data: [{ next_level: 1, required_level: 2, next_role: 'manager', gap_levels: 0, complete: false }], error: null };
     if (writeDeferred) return writeDeferred;
     return { data: row, error: null };
   });
@@ -54,6 +54,7 @@ async function confirm(action: string, note?: string) {
 }
 describe('governed journal screen', () => {
   it('loads the tenant-RLS register and server queue', async () => { render(<ManualJournals />); await ready(); expect(screen.getByText('Journal register')).toBeVisible(); expect(mocks.rpc).toHaveBeenCalledWith('fin_manual_journals_awaiting_me'); expect(screen.getByText(/No journals currently eligible/)).toBeVisible(); });
+  it('reads approval progress through the caller-scoped RPC, never the revoked tenant-id helper', async () => { render(<ManualJournals />); await detail(); expect(mocks.rpc).toHaveBeenCalledWith('fin_manual_journal_chain_state_for_me', { p_journal_id: 'j1' }); expect(mocks.rpc).not.toHaveBeenCalledWith('platform_manual_journal_chain_state', expect.anything()); });
   it('shows ledger currency as server-derived, not a selectable input', async () => { render(<ManualJournals />); await ready(); expect(screen.getByText(/Company ledger currency: UGX/)).toBeVisible(); expect(screen.queryByLabelText('Currency')).not.toBeInTheDocument(); });
   it('allows a configured non-finance checker to open and decide from the queue', async () => {
     finance=false; mocks.actor='manager'; row.status='pending_approval'; queue=[{ journal_id:'j1',purpose:row.purpose,currency:'UGX',amount:100,next_level:1,required_level:2,next_role:'manager' }];

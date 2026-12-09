@@ -289,6 +289,13 @@ jobs:
             echo "$CRITICAL"
             exit 1
           fi
+          # Read-only cross-tenant getters: tenant-id argument, no guard, not a
+          # trigger, client-executable. Warn (do not fail) so they surface on the PR.
+          TENANT_READS=$(echo "$OUT" | awk -F'|' '$6=="t" && $7=="f" && $8=="f" && $9=="HIGH" {print $1"("$2")"}' || true)
+          if [ -n "$TENANT_READS" ]; then
+            echo "::warning::Client-executable SECURITY DEFINER functions take a tenant id and have no authorization guard (REVOKE from authenticated, or call assert_tenant_access()):"
+            echo "$TENANT_READS" | while read -r f; do echo "::warning::  $f"; done
+          fi
           echo "SECURITY DEFINER audit: no CRITICAL or ANON-EXPOSED functions."
 
       # Security catalog snapshot: grants, view options (security_invoker), RLS
