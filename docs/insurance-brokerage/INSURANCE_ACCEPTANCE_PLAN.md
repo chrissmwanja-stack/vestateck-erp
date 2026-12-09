@@ -5,7 +5,7 @@ and who confirms each gate.
 **Not authoritative for:** what is built (`INSURANCE_IMPLEMENTATION_STATUS.md`) or the approval
 status of a decision (`INSURANCE_DECISIONS_REGISTER.md`; gates here cite its `DR-` ids).
 
-Last reconciled: 23 November 2026, against `main` at `323aee2`. Every gate below is **Open** unless a dated evidence link says
+Last reconciled: 9 December 2026, against `main` at `a99f713`. Every gate below is **Open** unless a dated evidence link says
 otherwise. E3, E8 to E12 and E14 are recorded as Passed with CI run links; no other gate has a recorded pass.
 
 ## Current local engineering supplement (no gate status change)
@@ -21,6 +21,35 @@ The [recovery-state follow-up](RECOVERY_STATE_VERIFICATION.md) adds sequence and
 security-baseline checks (10 local integration scenarios; 19 connection-safety
 tests). Data-matching archives still fail the independent permissions comparison;
 this does not close E6 or add a professional/UAT approval.
+
+
+## 9 December 2026 main-branch evidence update
+
+Main at `a99f713191baf39704a71af5de5f5c712f84e00b` reports 10/10 successful check runs,
+including build, automated tests, database shadow replay, lint ratchets, insurance concurrency,
+migration policy, repository hygiene, E2E, npm audit and Gitleaks:
+
+- [Foundation checks](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48110342414)
+- [Security scan](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48110342494)
+- [E2E checks](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48110342595)
+
+These results describe the main-branch workflows only. They do not prove a live Supabase
+production schema or permissions match, and they do not replace accountant/legal approval,
+independent UAT, a deployed document-generation exercise or the off-site recovery drill.
+E6 remains **Open**: the local restored dataset and sequences matched, but the separate
+security comparison failed on owners/ACLs/default privileges and an effective-privilege
+example. Do not expose a restored environment until the intended permissions are rebuilt
+from reviewed sources and allowed/denied access is retested.
+
+### Manual-journal UI pull request
+
+PR [#81 — manual journal UI](https://github.com/chrissmwanja-stack/vestateck-erp/pull/81)
+is still open and is not part of the main-branch green result. Its 8 December E2E run
+[failed](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48170848033).
+The Playwright report artifact is available from that run until 15 December 2026. The
+available run summary does not identify a reliable failing assertion, so the failure must
+be inspected in the artifact and the workflow rerun before the PR is considered ready.
+Do not describe the manual-journal UI flow as passed based on main's unrelated E2E run.
 
 ## Rules
 

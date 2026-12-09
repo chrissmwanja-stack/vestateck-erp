@@ -5,7 +5,7 @@ depends on, who decides it, and whether it has been approved.
 **Not authoritative for:** what is built (`INSURANCE_IMPLEMENTATION_STATUS.md`) or what must pass
 before production (`INSURANCE_ACCEPTANCE_PLAN.md`).
 
-Last reconciled: 23 November 2026.
+Last reconciled: 9 December 2026.
 
 ## Approval vocabulary
 
@@ -156,13 +156,13 @@ These entries record the owner's requirements confirmed during the 23 November a
 | OR-04 | Support insurer-direct and brokerage-managed claims | Claims / Accounting | Owner | Owner-confirmed; accountant approval pending | Confirm recognition, excess and cash-handling journals |
 | OR-05 | Excess rules are configurable; authorised overrides require a reason and audit trail | Claims / Control | Owner | Owner-confirmed | Verify implementation and UAT |
 | OR-06 | Support partial claim receipts and payments, balances, reversals and reconciliation | Claims / Accounting | Owner | Owner-confirmed | Verify end-to-end and UAT |
-| OR-07 | Support recovery of claim overpayments from claimants and recoveries from third parties | Claims / Accounting | Owner | Owner-confirmed; not evidenced as built | Design recovery subledger and accountant-approved journals |
+| OR-07 | Support recovery of claim overpayments from claimants and recoveries from third parties | Claims / Accounting | Owner | Owner-confirmed; recovery/write-off implementation and SQL tests exist; accounting approval and UAT pending | Accountant to confirm the journal treatment; complete independent staging scenarios for overpayments, third-party recoveries, disputes and write-offs |
 | OR-08 | Policy transaction currency is separate from UGX functional books; policy FX rate is fixed at policy take-up unless an alternative is agreed | Accounting / Commercial | Owner | Owner-confirmed; accountant approval pending | Approve FX measurement and revaluation treatment |
 | OR-09 | Authorised pre-bind FX overrides are permitted with reason, approval and audit history | Control | Owner | Owner-confirmed | Verify implementation and tests |
 | OR-10 | Migration cut-over is the day immediately before production go-live; new transactions run in Vesta Portal from go-live | Commercial / Accounting | Owner | Owner-confirmed | Set actual date at launch and reconcile opening balances |
 | OR-11 | Opening migration balances must fully reconcile, including trial balance and all supporting control subledgers | Accounting | Owner | Owner-confirmed; accountant approval pending | Complete migration acceptance gate |
-| OR-12 | Closed accounting periods may be reopened through a controlled process | Accounting / Control | Owner | Owner-confirmed | Define maker-checker and period re-close controls |
-| OR-13 | Period reopening requires two different people: requester and approver | Control | Owner | Owner-confirmed | Engineering and UAT evidence required |
+| OR-12 | Closed accounting periods may be reopened through a controlled process | Accounting / Control | Owner | Owner-confirmed; core period controls and two-person reopening tests exist | Independent UAT of reopen, re-close, revised reports and accountant-approved adjustment policy |
+| OR-13 | Period reopening requires two different people: requester and approver | Control | Owner | Owner-confirmed; distinct requester/approver control has SQL evidence | Independent UAT and review of the retained audit trail and re-closed period reports |
 | OR-14 | Financial approval thresholds vary by transaction type and approval role | Control | Owner | Owner-confirmed; not evidenced as fully built | Implement configurable limits, escalation and anti-splitting |
 | OR-15 | Manual journals may target GL control accounts subject to approval, supporting references and audit controls | Accounting / Control | Owner | Owner-confirmed; accountant approval pending | Confirm subledger safeguards and UAT |
 | OR-16 | Financial reports support Excel, PDF and print-friendly output | Reporting | Owner | Owner-confirmed | Verify coverage and report-to-ledger tie-outs |
@@ -172,3 +172,27 @@ These entries record the owner's requirements confirmed during the 23 November a
 | OR-20 | Confirmed client-money shortages trigger restrictions, alerts and incident management; release requires independent approval | Control / Regulatory | Owner | Owner-confirmed; implementation and legal review pending | Build verified-shortage detection, exception and release workflow |
 
 **Important:** OR-01 and OR-02 are independent settings. The system must not assume that gross/net settlement determines when commission is earned. Net settlement is not enabled by this owner confirmation; it remains subject to the separate legal/compliance gate and accountant approval. All OR entries remain distinct from **Approved** status until the required professional evidence is attached.
+
+
+---
+
+## Engineering evidence update — 9 December 2026
+
+The following engineering evidence was added after the 23 November owner-confirmation
+discussion. It does **not** change any decision to **Approved**:
+
+- Main commit reviewed: `a99f713191baf39704a71af5de5f5c712f84e00b`; the recorded main-branch
+  checks were 10/10 successful (see the [acceptance plan](INSURANCE_ACCEPTANCE_PLAN.md)).
+- The pro-rata collection recognition path now has executed SQL regression evidence. The
+  sign-off source register and generated accountant pack were reconciled; A3/A4 remain
+  subject to accountant approval and UAT.
+- Claim recovery/write-off implementation has SQL coverage, but the accountant must still
+  approve the treatment and the business must complete independent UAT.
+- The two-session shared-position transfer race has been reproduced and fixed with a
+  tenant-scoped transaction advisory lock. Independent review of its READ COMMITTED
+  restriction and full client-money workflow UAT remain outstanding.
+- The synthetic restore passes data and sequence comparison but fails the separate
+  security-permissions comparison. E6 remains open; no production ACL repair or live
+  restore is asserted.
+- Client-paid brokerage-fee WHT (DR-15) and WHT on insurer-paid broker commission
+  (DR-16/DR-21) remain open. The VAT-exempt brokerage-fee default does not resolve WHT.
