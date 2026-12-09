@@ -79,6 +79,32 @@ to customer traffic. No permission was automatically repaired by the checker.
 
 This is why a content-only success cannot close the recovery gate. The backup format deliberately excludes owners/ACLs. Rebuild and independently test the intended security configuration from reviewed sources before exposing a recovered environment to users; do not treat captured raw SQL or a copied ACL list as automatically trusted remediation.
 
+## 3A. Recovery ACL preservation follow-up
+
+The initial synthetic archive experiment used both \`--no-owner\` and
+\`--no-privileges\` at dump time, then repeated \`--no-privileges\` at restore
+time. That explicitly removed object ACLs and default ACLs. It explains the
+observed critical differences: the service-only invitation RPC became
+executable by \`anon\` and \`authenticated\`, while \`authenticated\` lost SELECT
+on \`app_users\`. This is a restore-procedure defect, not evidence that the
+live production database had those permissions.
+
+The recovery workflow is being corrected to retain ACLs/default ACLs in the
+encrypted archive while keeping \`--no-owner\` so source owner names are not
+blindly imposed on a new environment. The local restore verifier now checks
+those five critical privilege boundaries immediately after restore. Ownership
+still requires deliberate remapping/review, and the full catalog audit must
+still be examined; a passing critical-ACL check is not a full security pass.
+
+**Validation required before E6 can close:** create a fresh synthetic archive
+with the revised backup options, restore it with the revised command, verify
+the five critical privilege boundaries, run the full read-only security
+comparison, investigate any owner/default-ACL/constraint differences, and
+exercise allowed/denied RPC and tenant access. This change alone does not claim
+that the revised archive has already passed that drill. The actual encrypted
+off-site restore, storage bytes, project settings, secrets, login/email,
+measured RPO/RTO and independent review remain outstanding.
+
 ## 4. Integration and connection-safety tests
 
 ### Ten real PostgreSQL integration scenarios passed
