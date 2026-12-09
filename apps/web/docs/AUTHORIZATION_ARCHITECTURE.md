@@ -1,13 +1,27 @@
 # Authorization Architecture
 
-Status: draft for review. Derived from the live definitions in production
-(`xownbroirovedkmqyybc`, 2026-10-01) and from branch `fix/per-tenant-document-numbers`
-at `ab8409e` (which is `main` at `9eaeb79` plus per-tenant document numbering). Where
-the two could differ, production is authoritative (see `supabase/MIGRATION_POLICY.md`).
+**Status:** architecture reference; not a live-production security attestation.
 
-Updated 17 November 2026 from the migrations and tests on `main` (`0d550eb`) for the
-`anon` privilege revoke (`20261112090000`) and the HR leave rules (section 8). Those additions were **not** re-checked against the live database; run
-`supabase/tests/check_live_security_drift.sql` on production before relying on them.
+**Last reconciled:** 9 December 2026 against `main` at
+`ed99689ceaf378d8392e1bc9224394e328ff002b`. The foundational rules below were
+originally derived from production definitions on 1 October 2026 and subsequent
+migrations/tests. The later additions listed here have **not** been independently
+verified against the live production catalog in this reconciliation. Run
+`supabase/tests/check_live_security_drift.sql` against production and review the
+result before asserting that deployed grants, RLS, function settings and defaults
+match this document.
+
+The 5 December hardening migrations on main include:
+
+- `20261205120000_revoke_client_execute_on_internal_helpers.sql`
+- `20261205150000_revoke_default_execute_on_new_functions.sql`
+- `20261205160000_revoke_global_default_function_execute.sql`
+- `20261205170000_atomic_invitation_acceptance.sql`
+- `20261205180000_serialize_shared_commission_position.sql`
+- `20261205190000_manual_journal_withdrawal_audit.sql`
+
+These changes have repository migration/test evidence. They are not a substitute
+for a live production drift check or an independently verified restore.
 
 The rule behind everything below: **the database is the security boundary.**
 React route guards decide what to show; RLS, grants and `SECURITY DEFINER` function
