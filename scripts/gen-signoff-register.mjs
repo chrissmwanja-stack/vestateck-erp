@@ -90,12 +90,13 @@ is filled only when the appointed reviewer has signed that item in section 18.
 |---|---|---|---|---|---|---|
 ${aRows}
 
-### 16.2 Committed but not built (B-register)
+### 16.2 Committed controls and features (B-register)
 
-These are controls and features the policy assumes. **They are not built.** The reviewer is
-asked to approve the *policy* in §16.1 while acknowledging these as committed work with the
-gate shown. An item blocking "production go-live" must be complete before live posting; an
-item blocking "UAT acceptance" must be complete before the business signs UAT.
+These are controls and features committed by the policy. The **Status** column distinguishes
+items already implemented from items still outstanding. "Built" is not the same as independently
+accepted: each item must still meet the gate shown. An item blocking "production go-live" must
+be complete before live posting; an item blocking "UAT acceptance" must be complete before the
+business signs UAT.
 
 | Ref | Feature | Status | Depends on | Blocks | Acceptance criteria |
 |---|---|---|---|---|---|
