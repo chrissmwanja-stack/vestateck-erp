@@ -5,7 +5,7 @@
 `INSURANCE_DECISIONS_REGISTER.md`) or what must pass before production (see
 `INSURANCE_ACCEPTANCE_PLAN.md`).
 
-Last reconciled: 23 November 2026, against `main` at `134da84`. The work formerly on
+Last reconciled: 9 December 2026, against `main` at `ed99689`. The work formerly on
 `feat/ins-accounting-acceptance` is on `main` (PRs #33 to #38).
 
 ## How to read this file
@@ -37,7 +37,7 @@ row in the same PR. Dates and migration numbers are evidence, not narrative: put
 
 | Area | Status | Evidence | Known gaps |
 |---|---|---|---|
-| Governed manual-journal UI (cross-module finance surface) | Built, locally tested; browser/UAT pending | `MANUAL_JOURNAL_UI.md`, `ManualJournals.tsx`, `test_fin_manual_journal_ui.sql`, `manual-journals.spec.ts` | New editor migration not deployed; browser spec is written/discovered but not run locally. No independent UAT claim. |
+| Governed manual-journal UI (cross-module finance surface) | Built, locally tested; merged to main in PR #81; browser/UAT pending | `MANUAL_JOURNAL_UI.md`, `ManualJournals.tsx`, `test_fin_manual_journal_ui.sql`, `manual-journals.spec.ts`, `20261205200000`, `20261205210000` | PR #81 merged 9 Dec 2026; latest push-triggered E2E run `48290127828` was still in progress at reconciliation. Deployment and independent UAT are not verified |
 | Clients, KYC decisions, insurers, product lines, intermediaries | Built, tested | `test_ins_core.sql`, `test_ins_intermediaries.sql`, `clientKyc.test.ts` | Client merge, groups, account-per-client: **Not started** |
 | Insured-risk register, motor certificate stock | Built, tested | `20261017100000`, `test_ins_risk_register.sql`, `test_ins_product_line_certificate.sql` | |
 | Quotation and placement | Built, tested | `20261106170000`, `20261107120000`, `test_ins_quotes.sql` | |
@@ -51,14 +51,14 @@ row in the same PR. Dates and migration numbers are evidence, not narrative: put
 | Claim approval history and as-at register (`ins_claim_approval_history`: one row per approval decision and per un-approval, written by `ins_transition_claim`, immutable and RPC-only; backfill covers claims already approved or settled; `ins_report_claims_register` and the ageing built on it show the approved amount as-at from the history) | Built, not run | `20261123000000_ins_claim_approval_history.sql`, `test_claim_approval_history.sql` (written, no run record) | The SQL test is not yet run on a fresh stack. The backfill runs at migration time and is not exercised by the test (claims approved before the migration). No hand-edited `database.types.ts` is committed -- regenerate after the migration runs |
 | Policy cancellation (pro-rata, approval, refund cash) | Built, tested | `test_ins_cancellation_calculation.sql`, `_cash.sql`, `_posting.sql`, three concurrency scripts | No Playwright spec |
 | Policy reversal (reverse and re-issue) | Built, tested | `test_ins_policy_reversal.sql`, `POLICY_REVERSAL.md` | v1 restricted |
-| Commission: deferred at bind, recognition modes `at_placement`, `on_premium_collection`, `on_insurer_settlement`; per-share gross settlement basis | Built, tested | `20261117200000`, `20261117210000`, `20261119240000`, `20261120001000`; `test_ins_commission*.sql`, `test_ins_settlement_basis.sql` | `over_policy_term`: **Not started**, unselectable. Which insurer agreement uses which mode is a decision, not a build |
+| Commission: deferred at bind, recognition modes `at_placement`, `on_premium_collection`, `pro_rata_on_collection`, `on_insurer_settlement`; per-insurer terms and fail-closed binding | Built, tested | `20261117200000`, `20261117210000`, `20261119240000`, `20261120001000`, `20261124010100`, `20261124010200`; `test_ins_commission*.sql`, including `test_ins_commission_pro_rata.sql` | `over_policy_term`: **Not started**, unselectable. Each insurer agreement still needs accountant-approved recognition/settlement terms |
 | Earned-commission transfer, voidable, bank-reconciled | Built, tested | `test_ins_commission_reconciliation.sql` | |
 | Commission statements, approved insurer/product rate matrix | Built, tested | `20261020210000` | |
 | Agent commission end to end (terms, accrual, register, maker-checker payment, WHT at payment, period returns, PDF statements) | Built, tested | `test_ins_agent_commission.sql`, `agentCommission*.test.ts`, `agentStatementPdf.test.ts` | Manual "accrue" action deliberately omitted (decision pending) |
 | Statutory charge catalogue (versioned, immutable once billed, extensible formula) | Built, tested | `20261120002000`, `20261120003000`, `test_ins_statutory_charge_catalogue.sql` | Two seeded rates unverified and unbillable (see register) |
 | Statutory charge accounts (training levy, IRA levy, stamp duty payables) | Built, **unused by posting** | `20261120004000` | Bind posts statutory pass-through into insurer payable, so these accounts stay at zero; see DR-50 and the statutory charges report |
 | Statutory charges on the policy (price, acknowledge, bind re-checks) and enforcement setting | Built, tested | `20261120005000`, `20261120235900` to `20261120235905`, `test_ins_statutory_charges_on_policy.sql` | Enforcement defaults to **advisory**; `required` is an undecided commercial setting |
-| Claims: state machine, reserve revisions, approval history (initial/revision/cleared rows, RPC-only and immutable), excess modes, document checklist, payments (two modes) | Built, partly tested | `test_ins_claim_payments.sql`, `_reserve_revisions.sql`, `test_claim_approval_history.sql` (written 22 Nov 2026, no run record), `_documents.sql` | Letters, withdrawal, overpayment, recovery: **Not started** |
+| Claims: state machine, reserve revisions and approval history, excess modes, document checklist, two payment models, beneficiaries/death claims, instalments, recoveries and write-offs | Built, tested for the listed SQL scenarios | `test_ins_claim_payments.sql`, `test_ins_claim_recoveries.sql`, `test_ins_claim_beneficiaries.sql`, `test_ins_claim_stages.sql`, `test_ins_claim_documents.sql` | Claim withdrawal and full UI/UAT coverage remain open; accounting treatment and professional acceptance remain separate gates |
 | Insurer statement reconciliation | Built, tested | `20261106220000`, `test_ins_insurer_statements.sql` | Read-only; entry screen to improve |
 | Production book, client statements, aged balances | Built, tested | `test_ins_production_statement.sql` | Ageing is done in the browser; server-side as-of and pagination: open. **Phase 1 (22 Nov 2026):** the Production Book screen is consolidated on the batch-1 function (see the batch 1 row); the retained view is a compat layer, and the client statements/aged balances screen is unchanged |
 | Reports batch 1: production netted for endorsements, cancellations and reversals; premium collected; outstanding premium as at a date. Server functions and three screens (`/insurance/reports/production-book`, `/premium-collected`, `/outstanding-premium`) with Excel and PDF export | Built, tested | `20261121090000_ins_reports_batch1.sql`, `test_ins_reports_batch1.sql` (each total is tied to the AR control balance); `ProductionBook.test.tsx`, `PremiumCollected.test.tsx`, `OutstandingPremium.test.tsx` | Definitions DR-35 to DR-38. Not exercised by a scenario yet: endorsements and E4 in production, policy reversal, a void dated after the as-at date, imported policies. Insurer grouping is not offered (co-insurance needs the share basis). **Phase 1 (22 Nov 2026): the Production Book is consolidated on this function** -- `/insurance/reports/production-book` renders it (canonical URL; the stale `/insurance/reports/production` URL redirects there), the legacy browser-computed screen, its grouping/trend helpers and its tests are removed (the premiums-written trend strip is not re-added -- a Phase 2 enhancement), and exports use the same rows the screen does. The `ins_production_book` view and `test_ins_production_statement.sql` are retained as a compat layer, not as the authoritative source. The dashboard still computes its in-force KPIs in the browser (Phase 2: historical/as-at). Reinstatements are not represented anywhere in the repo and are not claimed by this report |
@@ -75,6 +75,7 @@ row in the same PR. Dates and migration numbers are evidence, not narrative: put
 | Document pack (`generate-ins-doc`), shared document store | Built, untested end to end | `supabase/functions/generate-ins-doc` | Not exercised in CI (the CI stack does not serve edge functions); needs a first look on a real policy |
 | Notifications | Built, tested | `test_ins_notifications.sql` | |
 | Security: RPC-only writes, tenant RLS, authorisation catalogue, invoker views | Built, tested | `test_ins_security_hardening.sql`, `test_ins_authz_catalog.sql`, `test_ins_authz_cross_tenant_*.sql`, `test_ins_views_invoker.sql` | |
+| Security hardening (internal helper EXECUTE, global default function EXECUTE, invitation acceptance and shared commission-position concurrency) | Built, tested in repository CI / local regression evidence | `20261205120000`, `20261205150000`, `20261205160000`, `20261205170000`, `20261205180000`, `20261205190000`; authorization, invitation and insurance concurrency suites | Live production privilege drift has not been independently checked in this reconciliation; run `check_live_security_drift.sql` against production and review its result |
 | Period-close states for insurance (accountant answer 24) | Not started | | Core finance has period controls (`test_fin_period_controls.sql`); insurance-specific states not confirmed |
 | Second-approver thresholds (answer 25) | Not started | | |
 
@@ -104,3 +105,18 @@ At the 21 November 2026 reconciliation, corrected: the branch table and E4 row i
 `bank-adjustments.spec.ts` was missing); the review stamp and hand-off note in `docs/README.md`; the
 status of DR-28 in the decisions register; and the evidence for gates E1, E2, E9 and E10 in the
 acceptance plan.
+
+
+## 9 December 2026 reconciliation notes
+
+- Pro-rata collection recognition is implemented; its dedicated SQL scenario was included in
+  the 170-file native PostgreSQL 17.6 regression run recorded in
+  [financial and recovery evidence](FINANCIAL_RECOVERY_EVIDENCE.md).
+- Claim beneficiaries, death claims, instalments and recovery/write-off functionality have
+  implementation and SQL evidence. This does not close independent UAT or accountant approval.
+- Manual-journal UI PR #81 was merged to main on 9 December. The browser spec is now on main;
+  the latest push-triggered E2E run was still in progress at the time of this reconciliation.
+- The 5 December security migrations revoke client execution on internal helpers and tighten
+  default function privileges; invitation acceptance and the shared commission position have
+  dedicated fixes. A successful repository test is not a substitute for a live production drift check.
+- Open professional, UAT and recovery gates remain open.
