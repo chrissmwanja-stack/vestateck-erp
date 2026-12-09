@@ -5,7 +5,7 @@
 `INSURANCE_DECISIONS_REGISTER.md`) or what must pass before production (see
 `INSURANCE_ACCEPTANCE_PLAN.md`).
 
-Last reconciled: 9 December 2026, against `main` at `a99f713`. The work formerly on
+Last reconciled: 9 December 2026, against `main` at `da5faab` (`da5faab59b58d21f7f543c3bc6bcc42ace184989`). The work formerly on
 `feat/ins-accounting-acceptance` is on `main` (PRs #33 to #38).
 
 ## How to read this file
@@ -37,7 +37,7 @@ row in the same PR. Dates and migration numbers are evidence, not narrative: put
 
 | Area | Status | Evidence | Known gaps |
 |---|---|---|---|
-| Governed manual-journal UI (cross-module finance surface) | Built, locally tested; merged to main in PR #81; browser/UAT pending | `MANUAL_JOURNAL_UI.md`, `ManualJournals.tsx`, `test_fin_manual_journal_ui.sql`, `manual-journals.spec.ts`, `20261205200000`, `20261205210000` | PR #81 merged 9 Dec 2026; latest push-triggered E2E run `48290127828` was still in progress at reconciliation. Deployment and independent UAT are not verified |
+| Governed manual-journal UI (cross-module finance surface) | Built, locally tested; merged to main in PR #81; current-head E2E smoke passed; independent UAT pending | `MANUAL_JOURNAL_UI.md`, `ManualJournals.tsx`, `test_fin_manual_journal_ui.sql`, `manual-journals.spec.ts`, `20261205200000`, `20261205210000` | PR #81 merged 9 Dec 2026; current-main E2E smoke run [48300401861](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48300401861) succeeded. This does not prove every manual-journal scenario passed. Deployment and independent finance UAT are not verified |
 | Clients, KYC decisions, insurers, product lines, intermediaries | Built, tested | `test_ins_core.sql`, `test_ins_intermediaries.sql`, `clientKyc.test.ts` | Client merge, groups, account-per-client: **Not started** |
 | Insured-risk register, motor certificate stock | Built, tested | `20261017100000`, `test_ins_risk_register.sql`, `test_ins_product_line_certificate.sql` | |
 | Quotation and placement | Built, tested | `20261106170000`, `20261107120000`, `test_ins_quotes.sql` | |
