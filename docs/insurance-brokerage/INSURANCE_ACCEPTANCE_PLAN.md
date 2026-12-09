@@ -5,7 +5,7 @@ and who confirms each gate.
 **Not authoritative for:** what is built (`INSURANCE_IMPLEMENTATION_STATUS.md`) or the approval
 status of a decision (`INSURANCE_DECISIONS_REGISTER.md`; gates here cite its `DR-` ids).
 
-Last reconciled: 23 November 2026, against `main` at `323aee2`. Every gate below is **Open** unless a dated evidence link says
+Last reconciled: 9 December 2026, against `main` at `ed99689`. Every gate below is **Open** unless a dated evidence link says
 otherwise. E3, E8 to E12 and E14 are recorded as Passed with CI run links; no other gate has a recorded pass.
 
 ## Current local engineering supplement (no gate status change)
@@ -21,6 +21,31 @@ The [recovery-state follow-up](RECOVERY_STATE_VERIFICATION.md) adds sequence and
 security-baseline checks (10 local integration scenarios; 19 connection-safety
 tests). Data-matching archives still fail the independent permissions comparison;
 this does not close E6 or add a professional/UAT approval.
+
+
+## 9 December 2026 main-branch evidence update
+
+Main at `ed99689ceaf378d8392e1bc9224394e328ff002b` includes the governed manual-journal UI
+and its browser spec (PR [#81](https://github.com/chrissmwanja-stack/vestateck-erp/pull/81),
+merged 9 December 2026). The push-triggered E2E run
+[48290127828](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48290127828)
+was **in progress** when this document was reconciled; do not mark browser coverage Passed
+until that run completes successfully. An earlier E2E run on the PR branch failed
+([48170848033](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48170848033));
+that historical failure was followed by the merge, but this note does not infer which
+specific assertion failed or claim the new run has passed.
+
+The same current-main snapshot reports Foundation checks and Security scan completed
+successfully:
+- [Foundation checks](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48290127784)
+- [Security scan](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48290127760)
+
+These are repository workflow results, not live production verification. They do not replace
+accountant/legal approval, independent UAT, deployed document-generation exercise or the
+off-site recovery drill. E6 remains **Open**: local restored data and sequence state matched,
+but the separate security comparison failed on owners/ACLs/default privileges and an
+effective-privilege example. Do not expose a restored environment until intended permissions
+are rebuilt from reviewed sources and allowed/denied access is retested.
 
 ## Rules
 
@@ -165,8 +190,9 @@ No gate in this supplement is marked passed by owner confirmation alone.
 
 `MANUAL_JOURNAL_UI.md` records the governed register/editor/approval interface,
 round-aware queue repair, version-checked draft replacement and finite-amount
-guards, with local component and database regression evidence. Two new browser
-scenarios exist in `apps/web/e2e/manual-journals.spec.ts`, but have not been run
-locally; existing E2E CI will discover them. AE4, E24's full difference-report
-requirement, professional acceptance and production go-live stay open. The UI
-does not implement a new GL/subledger difference report or override owner policy.
+guards, with local component and database regression evidence. PR #81 merged this
+interface and two browser scenarios into main on 9 December 2026. The push-triggered
+E2E run was still in progress at this reconciliation; no browser pass is claimed.
+AE4, E24's full difference-report requirement, professional acceptance and production
+go-live stay open. The UI does not implement a new GL/subledger difference report or
+override owner policy.
