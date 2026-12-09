@@ -99,10 +99,13 @@ jobs:
           # public: all app data. auth: the user accounts (without it nobody can
           # log in after a restore). storage: file metadata only; the files
           # themselves live in object storage and are not in this dump.
+          # Keep GRANT/REVOKE and default-ACL entries: omitting privileges
+          # breaks service-only RPC boundaries and client table access.
+          # --no-owner remaps ownership to the restore operator; review owners separately.
           "/usr/lib/postgresql/${PG_MAJOR}/bin/pg_dump" \
             --dbname="$SUPABASE_DB_URL" \
             --format=custom --compress=6 \
-            --no-owner --no-privileges \
+            --no-owner \
             --schema=public --schema=auth --schema=storage \
             --file="vestaportal-$stamp.dump"
           ls -l "vestaportal-$stamp.dump"

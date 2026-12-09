@@ -23,7 +23,7 @@ records below before treating any restore as safe for user access.
 ### What is backed up
 
 `.github/workflows/db-backup.yml` runs every day at 01:30 UTC. It takes a
-`pg_dump` of the `public`, `auth` and `storage` schemas, checks the file is
+`pg_dump` of the `public`, `auth` and `storage` schemas, including explicit ACLs and default privileges (but remapping object ownership on restore), checks the file is
 readable and not tiny, encrypts it with an **age** public key, and uploads it
 to the bucket under `db/vestaportal-<UTC timestamp>.dump.age`. It is never
 attached to the workflow run, because the repository is public.
@@ -96,7 +96,7 @@ umask 077
 node scripts/verify-local-restore.mjs manifest "$PRIVATE_DIR/source.json"
 # Separate, PRIVATE catalog baseline. Capture is not security approval.
 node scripts/verify-local-restore.mjs security-manifest "$PRIVATE_DIR/security.json"
-pg_dump --format=custom --no-owner --no-privileges \
+pg_dump --format=custom --no-owner \
   --schema=public --schema=auth --schema=storage \
   --file="$PRIVATE_DIR/synthetic.dump"
 
@@ -136,10 +136,12 @@ baseline or change grants. A mismatch produces a FAIL result and a nonzero exit;
 it must not be dismissed just because data matched. Definition fingerprints can
 also flag equivalent PostgreSQL reparse/formatting changes: review, do not blindly
 rebaseline. The tool still does **not** verify storage object bytes, actual secrets,
-login or production RPO/RTO. In particular the backup workflow intentionally
-excludes ACLs/owners; the local archive test passed data/sequence checks but FAILED
-its security comparison. Reconcile from reviewed migration/config sources and
-exercise allowed/denied permissions before allowing any user access. See
+login or production RPO/RTO. In particular, the earlier synthetic archive was created/restored with `--no-privileges`,
+so it omitted ACLs/default ACLs; content and sequence checks passed but its security
+comparison FAILED. The backup and restore commands now retain ACLs/default ACLs while
+remapping object owners. A fresh synthetic archive restore and full security audit are
+still required before treating the revised process as verified. Review owner remapping,
+then exercise allowed/denied permissions before allowing any user access. See
 [recovery-state verification](insurance-brokerage/RECOVERY_STATE_VERIFICATION.md)
 for coverage, limits, integration commands and the local-only connection guards.
 

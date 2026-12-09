@@ -88,6 +88,29 @@ function manifest() {
 function securityManifest() {
   return JSON.parse(sql(readFileSync(new URL('./restore-security-snapshot.sql', import.meta.url), 'utf8')));
 }
+
+// Explicit ACLs/default ACLs must survive the archive restore. Check critical
+// application boundaries immediately; ownership remains a separate review
+// because the archive intentionally uses --no-owner.
+function verifyCriticalRestoredPrivileges() {
+  const actual = JSON.parse(sql(`select json_build_object(
+    'anon_accept_invite', has_function_privilege('anon', 'public.accept_invitation_atomic(uuid)', 'EXECUTE'),
+    'authenticated_accept_invite', has_function_privilege('authenticated', 'public.accept_invitation_atomic(uuid)', 'EXECUTE'),
+    'service_accept_invite', has_function_privilege('service_role', 'public.accept_invitation_atomic(uuid)', 'EXECUTE'),
+    'authenticated_app_users_select', has_table_privilege('authenticated', 'public.app_users', 'SELECT'),
+    'anon_app_users_select', has_table_privilege('anon', 'public.app_users', 'SELECT')
+  );`));
+  const expected = {
+    anon_accept_invite: false,
+    authenticated_accept_invite: false,
+    service_accept_invite: true,
+    authenticated_app_users_select: true,
+    anon_app_users_select: false
+  };
+  assert.deepEqual(actual, expected,
+    'Restored critical ACLs differ: service-only invitation RPC and authenticated app_users read boundary must be preserved');
+}
+
 function loadContentManifest(path) {
   const expected = JSON.parse(readFileSync(path, 'utf8'));
   assert.equal(expected.format, 2, 'Content manifest format 2 required; regenerate from the quiescent source to include sequences');
@@ -104,7 +127,7 @@ function contentResult(actual) {
   return { result: 'PASS_LOCAL_CONTENT_AND_SEQUENCE_DRILL_ONLY', database: process.env.PGDATABASE,
     recorded_at: new Date().toISOString(), table_count: actual.tables.length, sequence_count: actual.sequences.length,
     total_rows: actual.tables.reduce((n, t) => n + Number(t.rows), 0), invariants: actual.invariants,
-    exclusions: ['ACL/owner restoration (run audit-security separately)', 'storage object bytes', 'project settings and secrets', 'email/login',
+    exclusions: ['object ownership/owner remapping and full security-baseline review (run audit-security separately)', 'storage object bytes', 'project settings and secrets', 'email/login',
       'encrypted off-site backup retrieval/decryption', 'production RPO/RTO', 'professional sign-off and UAT'] };
 }
 function quote(s) { return "'" + s.replaceAll("'", "''") + "'"; }
@@ -156,7 +179,8 @@ try {
       'Refusing a nonempty application/auth/storage target; create a fresh disposable database');
     run('pg_restore', ['--list', archive]); // Readability is only a preliminary check.
     const started = Date.now();
-    run('pg_restore', ['--dbname', process.env.PGDATABASE, '--single-transaction', '--exit-on-error', '--no-owner', '--no-privileges', archive]);
+    run('pg_restore', ['--dbname', process.env.PGDATABASE, '--single-transaction', '--exit-on-error', '--no-owner', archive]);
+    verifyCriticalRestoredPrivileges();
     const actual = manifest();
     verifyContent(expected, actual);
     privateJson(evidenceFile, { ...contentResult(actual), elapsed_seconds: (Date.now() - started) / 1000,
