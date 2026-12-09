@@ -176,8 +176,8 @@ seeded with whatever mode they happen to be on today, because stamping a decisio
 the failure this control exists to prevent. Until each insurer is covered by terms or by a reviewed
 company default, policies for that insurer **will not bind** — that is the control working, but it
 is a deliberate outage risk and must be timed. And the existing `ins.commission_recognition`
-registry still advertises a fourth value, `over_policy_term`, which has no reader and cannot be
-chosen; the implemented modes are the four in this section.
+registry also advertises `over_policy_term`, which has no reader and cannot be chosen; the four
+implemented modes are the ones listed in this section.
 
 ### 4.5 Settlement and recognition are separate dimensions
 
