@@ -5,8 +5,7 @@ and who confirms each gate.
 **Not authoritative for:** what is built (`INSURANCE_IMPLEMENTATION_STATUS.md`) or the approval
 status of a decision (`INSURANCE_DECISIONS_REGISTER.md`; gates here cite its `DR-` ids).
 
-Last reconciled: 9 December 2026, against `main` at `a99f713`. Every gate below is **Open** unless a dated evidence link says
-otherwise. E3, E8 to E12 and E14 are recorded as Passed with CI run links; no other gate has a recorded pass.
+Last reconciled: 9 December 2026, against `main` at `da5faab` (`da5faab59b58d21f7f543c3bc6bcc42ace184989`). Gate statuses below are unchanged unless a dated evidence link says otherwise. The current-head CI evidence is recorded below; automated CI does not itself close professional sign-off, independent UAT or operational recovery gates.
 
 ## Current local engineering supplement (no gate status change)
 
@@ -25,32 +24,19 @@ this does not close E6 or add a professional/UAT approval.
 
 ## 9 December 2026 main-branch evidence update
 
-Main at `a99f713191baf39704a71af5de5f5c712f84e00b` reports 10/10 successful check runs,
-including build, automated tests, database shadow replay, lint ratchets, insurance concurrency,
-migration policy, repository hygiene, E2E, npm audit and Gitleaks:
+Main at `da5faab59b58d21f7f543c3bc6bcc42ace184989` has three successful push-triggered workflow runs:
 
-- [Foundation checks](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48110342414)
-- [Security scan](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48110342494)
-- [E2E checks](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48110342595)
+- [Foundation checks — run 48300402038](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48300402038): all seven jobs succeeded — build, test, migration-policy, repo-hygiene, lint-ratchets, db-shadow-replay and insurance-concurrency.
+- [E2E smoke tests — run 48300401861](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48300401861): the `e2e` job succeeded.
+- [Security scan — run 48300401957](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48300401957): both `gitleaks` and `npm-audit` jobs succeeded.
 
-These results describe the main-branch workflows only. They do not prove a live Supabase
-production schema or permissions match, and they do not replace accountant/legal approval,
-independent UAT, a deployed document-generation exercise or the off-site recovery drill.
-E6 remains **Open**: the local restored dataset and sequences matched, but the separate
-security comparison failed on owners/ACLs/default privileges and an effective-privilege
-example. Do not expose a restored environment until the intended permissions are rebuilt
-from reviewed sources and allowed/denied access is retested.
+These are the workflow results associated with the current main commit, not a statement that every acceptance-plan scenario is covered. The E2E smoke workflow passing is automated browser evidence only; it is not independent business UAT or proof that every uncovered Playwright flow has been exercised. The successful security scan is not a live production permissions audit.
+
+The results do not prove that a live Supabase production schema or permissions match the repository, and they do not replace accountant/legal approval, independent UAT, a deployed document-generation exercise or the off-site recovery drill. E6 remains **Open**: the synthetic local restore content/sequence checks passed, but the separate security comparison failed on owners/ACLs/default privileges/effective permissions. Do not expose a restored environment until intended permissions are rebuilt from reviewed sources and allowed/denied access is retested.
 
 ### Manual-journal UI pull request
 
-PR [#81 — manual journal UI](https://github.com/chrissmwanja-stack/vestateck-erp/pull/81)
-is still open and is not part of the main-branch green result. Its 8 December E2E run
-[failed](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48170848033).
-The Playwright report artifact is available from that run until 15 December 2026. The
-available run summary does not identify a reliable failing assertion, so the failure must
-be inspected in the artifact and the workflow rerun before the PR is considered ready.
-Do not describe the manual-journal UI flow as passed based on main's unrelated E2E run.
-
+PR [#81 — manual journal UI](https://github.com/chrissmwanja-stack/vestateck-erp/pull/81) is merged into main (merge commit `ed99689ceaf378d8392e1bc9224394e328ff002b`). The earlier 8 December E2E run [failed](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48170848033); the subsequent push-triggered E2E smoke run on current main [succeeded](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48300401861). Record this as a successful current-head smoke workflow, not as proof that all manual-journal scenarios or independent finance UAT passed. AE4, E24's full difference-report requirement, professional acceptance and production go-live stay open.
 ## Rules
 
 1. A gate passes only with evidence recorded in its row: a CI run URL, a signed pack row, a dated
@@ -198,5 +184,9 @@ guards, with local component and database regression evidence. PR #81 merged thi
 interface and two browser scenarios into main on 9 December 2026. The push-triggered
 E2E run was still in progress at this reconciliation; no browser pass is claimed.
 AE4, E24's full difference-report requirement, professional acceptance and production
-go-live stay open. The UI does not implement a new GL/subledger difference report or
-override owner policy.
+go-live stay open. The current-head E2E smoke workflow succeeded on 9 December 2026
+(run [48300401861](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48300401861)).
+This is automated smoke evidence only, not independent finance UAT or proof that every
+manual-journal scenario passed. AE4, E24's full difference-report requirement,
+professional acceptance and production go-live stay open. The UI does not implement
+a new GL/subledger difference report or override owner policy.
