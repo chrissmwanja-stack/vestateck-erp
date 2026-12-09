@@ -23,7 +23,7 @@ records below before treating any restore as safe for user access.
 ### What is backed up
 
 `.github/workflows/db-backup.yml` runs every day at 01:30 UTC. It takes a
-`pg_dump` of the `public`, `auth` and `storage` schemas, checks the file is
+`pg_dump` of the `public`, `auth` and `storage` schemas, including explicit ACLs and default privileges (but remapping object ownership on restore), checks the file is
 readable and not tiny, encrypts it with an **age** public key, and uploads it
 to the bucket under `db/vestaportal-<UTC timestamp>.dump.age`. It is never
 attached to the workflow run, because the repository is public.
@@ -96,7 +96,7 @@ umask 077
 node scripts/verify-local-restore.mjs manifest "$PRIVATE_DIR/source.json"
 # Separate, PRIVATE catalog baseline. Capture is not security approval.
 node scripts/verify-local-restore.mjs security-manifest "$PRIVATE_DIR/security.json"
-pg_dump --format=custom --no-owner --no-privileges \
+pg_dump --format=custom --no-owner \
   --schema=public --schema=auth --schema=storage \
   --file="$PRIVATE_DIR/synthetic.dump"
 
