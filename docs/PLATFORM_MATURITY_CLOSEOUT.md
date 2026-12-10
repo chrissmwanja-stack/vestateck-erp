@@ -1,0 +1,52 @@
+# Platform maturity close-out
+
+**Priority:** 3 — Medium  
+**Baseline:** `main` at `e836b4ffdab79b39d1a7c8e8eb85e29ced63fdbe` (10 December 2026)  
+**Working branch:** `chore/platform-maturity-closeout`  
+**Purpose:** close the five platform-maturity workstreams with repository evidence. This tracker is not a production-readiness or insurance-accounting sign-off.
+
+## Closure rules
+
+An item is closed only when:
+1. The relevant implementation or documentation change is merged.
+2. Its defined automated checks pass, and manual/operational checks have evidence recorded where required.
+3. The operational references agree with the code and tests.
+4. Any external dependency (owner decision, accountant, compliance adviser, infrastructure access) is either completed or explicitly retained as a blocker.
+
+Do not mark a feature complete merely because a screen, migration, or test file exists. Distinguish written tests from executed tests and CI evidence from local or production evidence.
+
+## Workstream register
+
+| ID | Workstream | Baseline assessment | Closure evidence required | Status |
+|---|---|---|---|---|
+| PM-1 | Reconcile documentation with latest main | Several operational documents still cite older commits. The recovery report contains a historical source-control note from the earlier local audit. | Current-head evidence and dates reconciled; historical audit facts retained but clearly labelled; README/docs index and insurance status/acceptance references agree. | In progress |
+| PM-2 | Module registry and industry-template extensibility | Registry, dynamic template records, admin UI, and registry tests already exist. The Phase 0 audit still contains historical work-order language and records unresolved shell/template lifecycle seams. | Trace every remaining module-key source; remove accidental hard-coded lists; test adding/deactivating a module and creating/applying a third-party-style template; document compatibility and safe migration path. | Partially implemented; review required |
+| PM-3 | Insurance reporting scenarios | Report batches 1–4 and further reports exist. Their status document lists scenario gaps across endorsements, reversals, imported books, settlement/recognition modes, claims, currencies, statutory charges, insurer performance and dashboard. | A scenario matrix mapped to report definitions and SQL tests; add missing high-value regression cases; tie report totals to ledgers/subledgers; record executed CI evidence. Keep accountant/legal acceptance separate. | Open |
+| PM-4 | Monitoring and recovery documentation | Operations runbook covers monitoring signals, backups and incident response, but several monitors are explicitly not configured. Recovery is partially verified; full security parity, behavioral authorization, off-site restore, storage/configuration recovery and measured RPO/RTO remain open. | Named operational owners and real endpoints; alert delivery tested; current backup/restore evidence; explicit recovery exclusions and RPO/RTO targets approved by owner; staging recovery exercise and independent review. | Partially documented; operational proof open |
+| PM-5 | Dependency updates and maintenance | Weekly Dependabot PRs are configured for npm and GitHub Actions. Vendor xlsx tarball and Deno URL imports are explicitly outside Dependabot coverage. | Inventory all dependency sources; define update cadence and ownership for uncovered dependencies; require lockfile integrity, CI/security checks and release notes; document exception/rollback process; show current alerts are triaged. | Partially implemented |
+
+## Baseline evidence
+
+- Current repository head: [e836b4f](https://github.com/chrissmwanja-stack/vestateck-erp/commit/e836b4ffdab79b39d1a7c8e8eb85e29ced63fdbe).
+- Module/template architecture: [Phase 0 coupling audit](../PHASE0_COUPLING_AUDIT.md), [platform module registry test](../supabase/tests/test_platform_modules_registry.sql), [industry template admin](../apps/web/src/features/admin/IndustryTemplatesAdmin.tsx).
+- Insurance reporting: [implementation status](insurance-brokerage/INSURANCE_IMPLEMENTATION_STATUS.md), [acceptance plan](insurance-brokerage/INSURANCE_ACCEPTANCE_PLAN.md), [decisions register](insurance-brokerage/INSURANCE_DECISIONS_REGISTER.md).
+- Operations and recovery: [operations runbook](OPERATIONS.md), [recovery audit](insurance-brokerage/RECOVERY_AUDIT_REPORT.md), [recovery-state verification](insurance-brokerage/RECOVERY_STATE_VERIFICATION.md).
+- Dependency maintenance: [Dependabot configuration](../.github/dependabot.yml), [documentation index](README.md).
+
+## Execution sequence
+
+1. PM-1 documentation reconciliation — keep the audit trail accurate before changing architecture or behavior.
+2. PM-2 module registry/template review — map the remaining dynamic and static seams, then implement only demonstrated gaps.
+3. PM-3 reporting scenario matrix — prioritize scenarios with financial impact and as-at/cancellation/reversal behavior.
+4. PM-4 operational monitoring and recovery — distinguish repository configuration from monitors and recovery procedures actually exercised.
+5. PM-5 dependency maintenance — close gaps in automated coverage and define a review/exception policy.
+
+## Verification log
+
+| Date | Workstream | Change / evidence | Result |
+|---|---|---|---|
+| 10 Dec 2026 | Baseline | Remote repository reviewed at `e836b4f`; current-head CI workflow results recorded in the close-out work notes. | Baseline established; no local clone/build/test is claimed. |
+
+## Explicit exclusions
+
+This close-out does not approve insurance accounting, tax or regulatory treatments; close the insurance acceptance-plan professional/UAT gates; certify production RLS behavior; or declare full disaster-recovery readiness. Those require their own named reviewers and evidence.
