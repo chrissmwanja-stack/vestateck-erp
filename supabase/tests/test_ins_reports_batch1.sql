@@ -282,15 +282,15 @@ begin
     'policy reversal posts on the business date');
   perform pg_temp.jwt(mgr); set local role authenticated;
   select * into r from ins_report_production(public.ins_local_today(),public.ins_local_today(),'client');
-  perform pg_temp.assert(r.new_business=1900 and r.reversals=-300 and r.net_written=1600,
+  perform pg_temp.assert(r.new_business=1900 and r.reversals=-300 and r.net_written=1400,
     'production removes reversed policy premium from net written');
   reset role;
   -- The pre-existing cancellation still reduces net by 200; after reversal,
-  -- the original policy's 300 premium is also removed. This total must still
+  -- the reversed policy's 300 premium is also removed. This total must still
   -- reconcile to the same-period movements, not the policy's current status.
   perform pg_temp.assert(
     (select coalesce(sum(new_business+endorsements+cancellations+reversals),0)
-       from ins_report_production(public.ins_local_today(),public.ins_local_today(),'client'))=1600,
+       from ins_report_production(public.ins_local_today(),public.ins_local_today(),'client'))=1400,
     'production movement columns sum to net written after reversal');
 
   raise notice 'PASS: ins_reports_batch1 (access, production net of cancellation and reversal, collected, outstanding, ledger tie-out)';
