@@ -9,6 +9,7 @@ Last reviewed: 10 December 2026 against `main` at `e836b4ff`. When a doc and the
 | `README.md` | Overview, module status, setup, testing and CI, known issues |
 | `docs/PLATFORM_MATURITY_CLOSEOUT.md` | Tracked close-out plan for documentation, module/template extensibility, insurance reporting, operations/recovery and dependency maintenance |
 | `docs/DEPENDENCY_MAINTENANCE.md` | Weekly automated and monthly manual dependency update policy, including vendored xlsx and Edge Function URL imports |
+| `docs/INDUSTRY_TEMPLATE_EXTENSION.md` | Distinguishes data-only industry-template changes from code-backed module extensions, including apply semantics and dependency metadata limits |
 | `supabase/MIGRATION_POLICY.md` | Rules every new migration must follow (checked by `scripts/check-migration-policy.sh`) |
 | `supabase/ROADMAP.md` | Dated log of the 2026-09-21 repo audit follow-ups (not rewritten as the repo grows) |
 | `PHASE0_COUPLING_AUDIT.md` | Decision log for the shared-kernel and finance (D1 to D4) work |
