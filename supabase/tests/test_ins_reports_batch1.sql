@@ -6,13 +6,14 @@
 -- they cannot drift from it (see 20261117260000 for the drift this guards).
 --
 -- Covers: access (no role, other company); production netted for a posted
--- cancellation; grouping and input validation; premium collected from an approved
--- receipt; outstanding premium as at a date, after a receipt, after a cancellation
--- credit, and after the receipt is voided; each total equals the ledger.
+-- cancellation and policy reversal; grouping and input validation; premium
+-- collected from an approved receipt; outstanding premium as at a date, after a
+-- receipt, after a cancellation credit, and after the receipt is voided; each
+-- outstanding total equals the AR control balance.
 --
 -- NOT covered here (implemented, but no scenario yet): endorsements and E4
--- endorsement cancellation in production, policy reversal, the "voided after the
--- as-at date still counts" branch (needs back-dated documents), imported policies.
+-- endorsement cancellation in production, the "voided after the as-at date still
+-- counts" branch (needs back-dated documents), imported policies.
 --
 -- Run against a fresh local stack only. One transaction that ROLLBACKs.
 
