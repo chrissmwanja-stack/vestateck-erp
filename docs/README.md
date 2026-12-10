@@ -1,12 +1,13 @@
 # Documentation index
 
-Last reviewed: 21 November 2026 against `main` at `134da84`. When a doc and the code disagree, the code and its tests win; fix the doc in the same change.
+Last reviewed: 10 December 2026 against `main` at `e836b4ff`. When a doc and the code disagree, the code and its tests win; fix the doc in the same change.
 
 ## Root and platform
 
 | File | What it is |
 |---|---|
 | `README.md` | Overview, module status, setup, testing and CI, known issues |
+| `docs/PLATFORM_MATURITY_CLOSEOUT.md` | Tracked close-out plan for documentation, module/template extensibility, insurance reporting, operations/recovery and dependency maintenance |
 | `supabase/MIGRATION_POLICY.md` | Rules every new migration must follow (checked by `scripts/check-migration-policy.sh`) |
 | `supabase/ROADMAP.md` | Dated log of the 2026-09-21 repo audit follow-ups (not rewritten as the repo grows) |
 | `PHASE0_COUPLING_AUDIT.md` | Decision log for the shared-kernel and finance (D1 to D4) work |
