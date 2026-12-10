@@ -5,8 +5,7 @@
 `INSURANCE_DECISIONS_REGISTER.md`) or what must pass before production (see
 `INSURANCE_ACCEPTANCE_PLAN.md`).
 
-Last reconciled: 9 December 2026, against `main` at `da5faab` (`da5faab59b58d21f7f543c3bc6bcc42ace184989`). The work formerly on
-`feat/ins-accounting-acceptance` is on `main` (PRs #33 to #38).
+Last reconciled: 10 December 2026, against `main` at `e836b4ffdab79b39d1a7c8e8eb85e29ced63fdbe`. The latest commit adds the recovery audit report only; no insurance application code or migration changed after the previously reviewed implementation baseline. The work formerly on `feat/ins-accounting-acceptance` is on `main` (PRs #33 to #38). Current-head CI evidence and its limits are recorded in `INSURANCE_ACCEPTANCE_PLAN.md`.
 
 ## How to read this file
 
