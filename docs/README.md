@@ -29,6 +29,7 @@ Last reviewed: 10 December 2026 against `main` at `e836b4ff`. When a doc and the
 | File | What it is | Status |
 |---|---|---|
 | `INSURANCE_IMPLEMENTATION_STATUS.md` | What is implemented, and the test that covers it | **Operational reference**; updated in every insurance PR |
+| `REPORT_SCENARIO_MATRIX.md` | Outstanding insurance report scenarios and their priority, assertions and existing SQL test | Working test-coverage plan; does not approve report definitions or accounting treatment |
 | `INSURANCE_ACCEPTANCE_PLAN.md` | Gates that must pass before production, with owners and evidence | **Operational reference** |
 | `INSURANCE_DECISIONS_REGISTER.md` | Accounting, legal and regulatory decisions, owners, approval status | **Operational reference** |
 | `ROADMAP.md` | Detailed history: decisions, accountant caveats, work plan, design notes | Detailed history; where it disagrees with the three files above, they win |
