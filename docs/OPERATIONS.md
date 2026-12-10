@@ -4,10 +4,7 @@ How to keep VestaPortal running and how to recover when it is not. Items marked
 **TODO** need a value only the owner has (a URL, a name); fill them in once and
 commit.
 
-**Last reconciled:** 9 December 2026. The recovery-state verification now includes sequence
-checks and a separate read-only permissions comparison. The synthetic restore matched data and
-sequence state but failed the security comparison; E6 remains open. See the recovery evidence
-records below before treating any restore as safe for user access.
+**Last reconciled:** 10 December 2026 against remote `main` at `e836b4ffdab79b39d1a7c8e8eb85e29ced63fdbe`. The latest main commit adds the recovery audit report and does not change the operational procedures. The recovery-state verification includes sequence checks and a separate read-only permissions comparison. The synthetic restore matched data and sequence state but failed the security comparison; E6 remains open. See the recovery evidence records below before treating any restore as safe for user access. The local Windows working copy was not fetched as part of this documentation review.
 
 ## 1. What runs where
 
