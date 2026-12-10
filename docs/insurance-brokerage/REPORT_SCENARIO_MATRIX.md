@@ -17,7 +17,7 @@ A scenario is complete only when the fixture uses supported business/RPC paths w
 | Report | Priority | Missing scenario | Required assertion / risk | Existing test |
 |---|---|---|---|---|
 | Production / premium collected / outstanding premium (batch 1; DR-35–38) | P0 | Endorsement posting and E4 endorsement cancellation | Net written premium includes the posted delta and removes it on E4; no double count; report ties to the AR/ledger basis. | `test_ins_reports_batch1.sql` |
-| Batch 1 | P0 | Policy reverse-and-reissue | Original policy's remaining net premium is removed on reversal date; replacement policy is counted on its own bind date. | `test_ins_reports_batch1.sql` |
+| Batch 1 | P0 | Policy reverse-and-reissue | Original policy's remaining net premium is removed on reversal date; replacement policy is counted on its own bind date. | `test_ins_reports_batch1.sql` — reversal-only production tie-out added in PR #86; CI pending |
 | Batch 1 | P0 | Settlement/credit note voided after the as-at date | A void after the report date must not erase the receipt/credit that was valid on that date; after the void date it must be excluded. | `test_ins_reports_batch1.sql` |
 | Batch 1 | P1 | Imported in-force policies | Imported opening book is excluded from written production unless the report contract explicitly includes it; no false production recognition on import. | `test_ins_reports_batch1.sql` |
 | Commission earned / receivable (batch 2; DR-39–40) | P0 | Collection-triggered and insurer-settlement-triggered recognition, including reversal | Recognised commission follows each insurer agreement's configured trigger; a voided qualifying settlement reverses the same earned amount; no premature recognition. | `test_ins_reports_batch2.sql` |
@@ -46,6 +46,8 @@ A scenario is complete only when the fixture uses supported business/RPC paths w
 | Dashboard | P1 | Overdue premium past due date | Overdue portion is driven by open-item due dates as at the selected period, not client-side policy dates. | `test_ins_dashboard_summary.sql` |
 
 ## Implementation notes
+
+The first batch-1 regression addition is in PR [#86](https://github.com/chrissmwanja-stack/vestateck-erp/pull/86): a newly bound policy is reversed and the production report is asserted to show gross new business, the reversal movement and the resulting net written amount. It remains pending the PR's fresh-stack SQL test result.
 
 1. Do not try to close a **product gap** by adding a test that encodes an unapproved accounting assumption. First update the relevant DR decision and obtain the required owner/accountant/compliance decision.
 2. Keep each report's SQL assertions tied to the relevant GL control or subledger. UI snapshots alone are not sufficient.
