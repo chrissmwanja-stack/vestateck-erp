@@ -144,3 +144,13 @@ Measured RPO/RTO and independent sign-off	OPEN
 
 
 Bottom line: PR #85's ACL-preserving restore behavior is supported by a successful isolated restore and the five critical ACL checks. The archive restored cleanly and selected ledger invariants passed. VestaPortal should still be described as having a successfully tested local restore path, not a fully proven disaster-recovery capability, until the remaining source-parity, behavioral, off-site, storage, and RPO/RTO evidence is collected.
+
+## 10 December 2026 source-control reconciliation
+
+This report's restore observations and catalog results remain a record of the isolated recovery exercise described above. Its earlier source-control limitation (local HEAD and cached `origin/main` at `66a9d0ab`, with a failed local fetch) is historical and is superseded for repository review by the following remote check:
+
+- Remote `main` was independently inspected at `e836b4ffdab79b39d1a7c8e8eb85e29ced63fdbe` (10 December 2026).
+- The latest commit is `docs: add recovery and security audit report`; the change from the previously audited `66a9d0ab` baseline is the addition of this report. No application code or database migration changed in that latest commit.
+- The remote check does **not** mean the Windows working copy was fetched or updated. The earlier local DNS failure remains relevant to local operations.
+
+No new restore, build, SQL suite, JWT authorization test, off-site backup retrieval, or production check was performed as part of this source-control reconciliation. The recovery conclusion therefore remains **PARTIALLY VERIFIED — NOT YET DR-READY**. E6 remains open until the source/security parity, behavioral authorization, off-site backup and storage recovery, configuration reconstruction, measured RPO/RTO, staging workflow and independent review evidence is completed.
