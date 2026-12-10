@@ -5,7 +5,7 @@ and who confirms each gate.
 **Not authoritative for:** what is built (`INSURANCE_IMPLEMENTATION_STATUS.md`) or the approval
 status of a decision (`INSURANCE_DECISIONS_REGISTER.md`; gates here cite its `DR-` ids).
 
-Last reconciled: 9 December 2026, against `main` at `da5faab` (`da5faab59b58d21f7f543c3bc6bcc42ace184989`). Gate statuses below are unchanged unless a dated evidence link says otherwise. The current-head CI evidence is recorded below; automated CI does not itself close professional sign-off, independent UAT or operational recovery gates.
+Last reconciled: 10 December 2026, against `main` at `e836b4ffdab79b39d1a7c8e8eb85e29ced63fdbe`. The latest commit adds `docs/insurance-brokerage/RECOVERY_AUDIT_REPORT.md`; it does not change insurance application code or migrations. Gate statuses below remain unchanged unless a dated evidence link says otherwise. Automated CI does not itself close professional sign-off, independent UAT or operational recovery gates.
 
 ## Current local engineering supplement (no gate status change)
 
@@ -190,3 +190,16 @@ This is automated smoke evidence only, not independent finance UAT or proof that
 manual-journal scenario passed. AE4, E24's full difference-report requirement,
 professional acceptance and production go-live stay open. The UI does not implement
 a new GL/subledger difference report or override owner policy.
+
+
+## 10 December 2026 main-branch evidence update
+
+The repository was rechecked at `e836b4ffdab79b39d1a7c8e8eb85e29ced63fdbe`. The change from the previously recorded `da5faab` acceptance-plan baseline is documentation-only for the recovery audit report; no insurance application code or migration changed in that latest commit.
+
+The following successful workflow runs are associated with the current main head:
+
+- [Foundation checks — run 48500003829](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48500003829): TypeScript/production build, unit tests, migration replay/policy, repository hygiene, lint ratchets and insurance concurrency checks passed.
+- [E2E — run 48500003748](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48500003748): workflow succeeded.
+- [Security scan — run 48500003850](https://github.com/chrissmwanja-stack/vestateck-erp/actions/runs/48500003850): npm security audit and Gitleaks scan succeeded.
+
+These are GitHub-recorded CI results, not local execution by the reviewer. They do not prove every reporting scenario listed in `INSURANCE_IMPLEMENTATION_STATUS.md`, deployed Edge Function behavior, live production permissions, independent UAT, accountant/compliance approval, or E6 disaster-recovery readiness. In particular, reporting gates E8–E11 remain limited to their recorded automated scenarios; the uncovered cases in the implementation-status matrix remain open until tests and evidence are added.

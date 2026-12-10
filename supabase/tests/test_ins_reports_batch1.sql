@@ -6,13 +6,14 @@
 -- they cannot drift from it (see 20261117260000 for the drift this guards).
 --
 -- Covers: access (no role, other company); production netted for a posted
--- cancellation; grouping and input validation; premium collected from an approved
--- receipt; outstanding premium as at a date, after a receipt, after a cancellation
--- credit, and after the receipt is voided; each total equals the ledger.
+-- cancellation and policy reversal; grouping and input validation; premium
+-- collected from an approved receipt; outstanding premium as at a date, after a
+-- receipt, after a cancellation credit, and after the receipt is voided; each
+-- outstanding total equals the AR control balance.
 --
 -- NOT covered here (implemented, but no scenario yet): endorsements and E4
--- endorsement cancellation in production, policy reversal, the "voided after the
--- as-at date still counts" branch (needs back-dated documents), imported policies.
+-- endorsement cancellation in production, the "voided after the as-at date still
+-- counts" branch (needs back-dated documents), imported policies.
 --
 -- Run against a fresh local stack only. One transaction that ROLLBACKs.
 
@@ -105,8 +106,8 @@ declare
   mgr uuid := gen_random_uuid(); outsider uuid := gen_random_uuid(); other_mgr uuid := gen_random_uuid();
   bank_gl uuid; trust_gl uuid; ar_gl uuid; pay_gl uuid; unearned_gl uuid; income_gl uuid;
   clearing uuid; ap_gl uuid; trust uuid; line_id uuid; line2 uuid; insurer uuid;
-  c ins_clients%rowtype; p1 ins_policies%rowtype; p2 ins_policies%rowtype;
-  q ins_policy_cash_requests%rowtype; cx ins_policy_cancellations%rowtype;
+  c ins_clients%rowtype; p1 ins_policies%rowtype; p2 ins_policies%rowtype; p3 ins_policies%rowtype;
+  q ins_policy_cash_requests%rowtype; cx ins_policy_cancellations%rowtype; rev ins_policy_reversals%rowtype;
   r record; n integer; v_sum numeric; terms jsonb;
 begin
   insert into tenants(id,name) values(ta,'Reports test A'),(tb,'Reports test B');
@@ -271,7 +272,29 @@ begin
   perform pg_temp.assert(v_sum=1400,'after the void: 1,400 outstanding (1,000 + 400)');
   perform pg_temp.assert(v_sum = pg_temp.ar_balance(ar_gl),'outstanding equals the AR control balance after a void');
 
-  raise notice 'PASS: ins_reports_batch1 (access, production net of cancellation, collected, outstanding, ledger tie-out)';
+  -- ---------------------------------------------------------------
+  -- Policy reversal: production removes the original written premium
+  -- on the reversal date, without changing the receivable report.
+  -- ---------------------------------------------------------------
+  p3 := ins_create_policy(c.id,insurer,line_id,public.ins_local_today(),public.ins_local_today()+365,50000,'UGX',300,10,null,null);
+  p3 := pg_temp.approve_and_bind(p3.id);
+  rev := ins_reverse_policy(p3.id,'Reporting regression: reverse newly bound policy',false,gen_random_uuid());
+  perform pg_temp.assert(rev.outcome='posted' and rev.reversal_date=public.ins_local_today(),
+    'policy reversal posts on the business date');
+  perform pg_temp.jwt(mgr); set local role authenticated;
+  select * into r from ins_report_production(public.ins_local_today(),public.ins_local_today(),'client');
+  perform pg_temp.assert(r.new_business=1900 and r.reversals=-300 and r.net_written=1400,
+    'production removes reversed policy premium from net written');
+  reset role;
+  -- The pre-existing cancellation still reduces net by 200; after reversal,
+  -- the reversed policy's 300 premium is also removed. This total must still
+  -- reconcile to the same-period movements, not the policy's current status.
+  perform pg_temp.assert(
+    (select coalesce(sum(new_business+endorsements+cancellations+reversals),0)
+       from ins_report_production(public.ins_local_today(),public.ins_local_today(),'client'))=1400,
+    'production movement columns sum to net written after reversal');
+
+  raise notice 'PASS: ins_reports_batch1 (access, production net of cancellation and reversal, collected, outstanding, ledger tie-out)';
 end $$;
 
 rollback;

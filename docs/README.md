@@ -1,12 +1,15 @@
 # Documentation index
 
-Last reviewed: 21 November 2026 against `main` at `134da84`. When a doc and the code disagree, the code and its tests win; fix the doc in the same change.
+Last reviewed: 10 December 2026 against `main` at `e836b4ff`. When a doc and the code disagree, the code and its tests win; fix the doc in the same change.
 
 ## Root and platform
 
 | File | What it is |
 |---|---|
 | `README.md` | Overview, module status, setup, testing and CI, known issues |
+| `docs/PLATFORM_MATURITY_CLOSEOUT.md` | Tracked close-out plan for documentation, module/template extensibility, insurance reporting, operations/recovery and dependency maintenance |
+| `docs/DEPENDENCY_MAINTENANCE.md` | Weekly automated and monthly manual dependency update policy, including vendored xlsx and Edge Function URL imports |
+| `docs/INDUSTRY_TEMPLATE_EXTENSION.md` | Distinguishes data-only industry-template changes from code-backed module extensions, including apply semantics and dependency metadata limits |
 | `supabase/MIGRATION_POLICY.md` | Rules every new migration must follow (checked by `scripts/check-migration-policy.sh`) |
 | `supabase/ROADMAP.md` | Dated log of the 2026-09-21 repo audit follow-ups (not rewritten as the repo grows) |
 | `PHASE0_COUPLING_AUDIT.md` | Decision log for the shared-kernel and finance (D1 to D4) work |
@@ -28,6 +31,7 @@ Last reviewed: 21 November 2026 against `main` at `134da84`. When a doc and the 
 | File | What it is | Status |
 |---|---|---|
 | `INSURANCE_IMPLEMENTATION_STATUS.md` | What is implemented, and the test that covers it | **Operational reference**; updated in every insurance PR |
+| `REPORT_SCENARIO_MATRIX.md` | Outstanding insurance report scenarios and their priority, assertions and existing SQL test | Working test-coverage plan; does not approve report definitions or accounting treatment |
 | `INSURANCE_ACCEPTANCE_PLAN.md` | Gates that must pass before production, with owners and evidence | **Operational reference** |
 | `INSURANCE_DECISIONS_REGISTER.md` | Accounting, legal and regulatory decisions, owners, approval status | **Operational reference** |
 | `ROADMAP.md` | Detailed history: decisions, accountant caveats, work plan, design notes | Detailed history; where it disagrees with the three files above, they win |

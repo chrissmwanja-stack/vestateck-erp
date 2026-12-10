@@ -6,14 +6,14 @@ import { supabase } from './supabaseClient';
 // display names: tenant_modules, staff_roles and platform_module_activity_sources
 // all reference it by foreign key, and invite-user validates against it.
 //
-// The table is readable by any signed-in user (platform_modules_select), has no
-// tenant data in it, and changes only via migrations, so it is fetched once per
-// page load and shared by every screen that needs a module list.
+// The table is readable by signed-in users (platform_modules_select), contains
+// platform configuration rather than tenant data, and is changed through reviewed
+// migrations. Cache the active rows once per page load for screens that need them.
 
 export interface PlatformModule {
   key: string;
   name: string;
-  tier: 'core' | 'optional' | 'vertical';
+  tier: string;
   vertical: string | null;
   route_base: string | null;
   depends_on: string[];
@@ -31,16 +31,13 @@ export async function loadModuleRegistry(): Promise<PlatformModule[]> {
   if (cache) return cache;
   if (!inflight) {
     inflight = (async () => {
-      // platform_modules is not in the generated Database types yet (types were
-      // last regenerated before the registry migration). Drop the cast once
-      // packages/shared/src/database.types.ts is regenerated.
       const { data, error } = await supabase
-        .from('platform_modules' as never)
+        .from('platform_modules')
         .select(COLUMNS)
         .eq('is_active', true)
         .order('sort_order', { ascending: true });
       if (error) throw new Error(error.message);
-      const rows = (data ?? []) as unknown as PlatformModule[];
+      const rows: PlatformModule[] = data ?? [];
       cache = rows;
       return rows;
     })().finally(() => {

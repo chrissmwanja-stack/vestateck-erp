@@ -4,10 +4,7 @@ How to keep VestaPortal running and how to recover when it is not. Items marked
 **TODO** need a value only the owner has (a URL, a name); fill them in once and
 commit.
 
-**Last reconciled:** 9 December 2026. The recovery-state verification now includes sequence
-checks and a separate read-only permissions comparison. The synthetic restore matched data and
-sequence state but failed the security comparison; E6 remains open. See the recovery evidence
-records below before treating any restore as safe for user access.
+**Last reconciled:** 10 December 2026 against remote `main` at `e836b4ffdab79b39d1a7c8e8eb85e29ced63fdbe`. The latest main commit adds the recovery audit report and does not change the operational procedures. The recovery-state verification includes sequence checks and a separate read-only permissions comparison. The synthetic restore matched data and sequence state but failed the security comparison; E6 remains open. See the recovery evidence records below before treating any restore as safe for user access. The local Windows working copy was not fetched as part of this documentation review.
 
 ## 1. What runs where
 
@@ -202,6 +199,24 @@ all excluded components.
 | Backup success | `db-backup.yml` | A failed run emails the repository owner. Keep GitHub notifications for failed workflows on. |
 | Dependency and secret scanning | `security-scan.yml`, Dependabot | Read the weekly results. |
 
+### Monitoring activation register (10 December 2026)
+
+The table above describes the intended signals; this register distinguishes repository support from an actually configured monitor. Do not mark a signal active until the endpoint, recipient and a test alert are recorded.
+
+| Signal | Current state from repository evidence | Activation evidence required | Owner |
+|---|---|---|---|
+| Vercel app uptime | Not configured in the repository | Production app URL, external probe, expected response and a test alert received | TODO |
+| Supabase REST/database health | Health-check RPC exists; external monitor not configured | Project URL, authenticated POST probe using a restricted monitor key where supported, expected `status: ok`, alert test | TODO |
+| Client-side error log alerts | Endpoint logs errors; external log alert/drain not evidenced | Vercel log query, threshold/window, destination and test event | TODO |
+| CSP violation alerts | Reporting endpoint exists; alert/review schedule not evidenced | Vercel log query or weekly reviewer, destination and test event | TODO |
+| Edge Function failures | Dashboard logs available; proactive alert not evidenced | Function-specific failure alert or named daily/after-deploy reviewer; test notification | TODO |
+| Database backup failures | Workflow documents email notification on failed run | Confirm repository owner notifications are enabled; run a controlled workflow test and verify alert receipt | TODO |
+| Dependency/security alerts | Dependabot and security-scan workflow configured | Confirm alerts/PR notifications are enabled and assign a weekly reviewer | TODO |
+| Scheduled jobs / keepalive | Workflow exists for keepalive; application scheduled jobs need independent verification | Inventory schedules, last-success timestamps, failure alert and named reviewer | TODO |
+
+For every activated monitor, record: monitor name, exact endpoint (never credentials), interval, timeout, expected response, failure threshold, notification destination, owner, last test date and runbook link. Keep keys/secrets in the relevant provider's secret store, never in this file.
+
+**Current conclusion:** repository-level logging and GitHub workflow checks exist, but external uptime, application-log and edge-function alerting is not yet evidenced as operational. Do not describe the platform as fully monitored until the activation register has test evidence.
 ## 4. Incident response
 
 1. **Decide the size.** Data leak or wrong money posted: stop and treat as
