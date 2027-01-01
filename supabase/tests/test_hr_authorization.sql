@@ -60,12 +60,12 @@ grant execute on all functions in schema hrt to authenticated, anon;
 \set OTHER '''00000000-0000-0000-0000-00000000b101'''
 
 insert into staff_roles(tenant_id, user_id, module, role) values (:T1, :HRMGR, 'hr', 'manager');
-update hr_employees set user_id = :EMP  where employee_no = 'HR-EMP-2026-0001';
-update hr_employees set user_id = :EMP2 where employee_no = 'HR-EMP-2026-0002';
+update hr_employees set user_id = :EMP  where email = 'alice.anyanzwa@example.com';
+update hr_employees set user_id = :EMP2 where email = 'brian.byaruhanga@example.com';
 insert into hr_leave_types(tenant_id, name) values (:T1, 'Annual (test)');
 
-select id as e1 from hr_employees where employee_no = 'HR-EMP-2026-0001' \gset
-select id as e2 from hr_employees where employee_no = 'HR-EMP-2026-0002' \gset
+select id as e1 from hr_employees where email = 'alice.anyanzwa@example.com' \gset
+select id as e2 from hr_employees where email = 'brian.byaruhanga@example.com' \gset
 select id as lt from hr_leave_types where name = 'Annual (test)' \gset
 
 -- a request owned by EMP2, and an appraisal for each employee

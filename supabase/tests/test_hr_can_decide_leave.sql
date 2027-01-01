@@ -81,8 +81,8 @@ insert into staff_roles(tenant_id, user_id, module, role)
   select :T1, :EMP, 'hr', 'member'
   where not exists (select 1 from staff_roles where tenant_id = :T1 and user_id = :EMP and module = 'hr');
 
-update hr_employees set user_id = :EMP where employee_no = 'HR-EMP-2026-0001' and tenant_id = :T1;
-update hr_employees set user_id = :LM  where employee_no = 'HR-EMP-2026-0002' and tenant_id = :T1;
+update hr_employees set user_id = :EMP where email = 'alice.anyanzwa@example.com' and tenant_id = :T1;
+update hr_employees set user_id = :LM  where email = 'brian.byaruhanga@example.com' and tenant_id = :T1;
 insert into hr_employees(tenant_id, first_name, last_name, email, user_id)
   values (:T1, 'Hana', 'Admin',  'hana.decide-test@example.com',  :HRADM),
          (:T1, 'Gabe', 'Manager','gabe.decide-test@example.com',  :HRMGR),
@@ -95,8 +95,8 @@ insert into hr_employees(tenant_id, first_name, last_name, email, user_id)
   select tenant_id, 'Olga', 'Other', 'olga.decide-test@example.com', id from app_users where id = :OTHER;
 insert into hr_leave_types(tenant_id, name) values (:T1, 'Annual (decide test)');
 
-select id as e_emp  from hr_employees where employee_no = 'HR-EMP-2026-0001' and tenant_id = :T1 \gset
-select id as e_lm   from hr_employees where employee_no = 'HR-EMP-2026-0002' and tenant_id = :T1 \gset
+select id as e_emp  from hr_employees where email = 'alice.anyanzwa@example.com' and tenant_id = :T1 \gset
+select id as e_lm   from hr_employees where email = 'brian.byaruhanga@example.com' and tenant_id = :T1 \gset
 select id as e_mgr  from hr_employees where email = 'gabe.decide-test@example.com' \gset
 select id as e_boss from hr_employees where email = 'bo.decide-test@example.com' \gset
 select id as e_byst from hr_employees where email = 'bea.decide-test@example.com' \gset

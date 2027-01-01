@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import NewClaim from './NewClaim';
 
 // Report-a-claim form. Only bound (active/renewed) policies can be claimed against. The
@@ -87,7 +87,11 @@ async function choosePolicy(user: ReturnType<typeof userEvent.setup>, label: Reg
 const setDate = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const reportButton = () => screen.getByRole('button', { name: /Report claim|Saving/ }) as HTMLButtonElement;
 
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
+  // The fixture policies cover 2026: keep "today" inside that period.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-07-15T09:00:00Z'));
   vi.clearAllMocks();
   selectArg = '';
   inFilter = [];

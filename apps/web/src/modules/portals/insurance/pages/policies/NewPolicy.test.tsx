@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import NewPolicy from './NewPolicy';
 import { businessToday } from '../../../../../lib/businessDate';
 
@@ -66,6 +66,7 @@ async function pick(label: string, option: RegExp | string) {
   await userEvent.click(await screen.findByRole('option', { name: option }));
 }
 
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
   fxRates = [];
   fxError = false;
@@ -253,6 +254,9 @@ describe('NewPolicy branch, agent and rate matrix', () => {
   });
 
   it('uses the later of two overlapping approved rates', async () => {
+    // Fixed date so both rates are already in effect, whenever the test runs.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-07-15T09:00:00Z'));
     const year = Number(businessToday().slice(0, 4));
     matrixRates = [
       { insurer_id: 'i1', product_line_id: 'p1', rate: 12, effective_from: `${year}-01-01`, effective_to: null },
