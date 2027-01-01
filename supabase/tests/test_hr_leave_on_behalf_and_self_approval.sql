@@ -57,13 +57,13 @@ grant execute on all functions in schema hrt to authenticated, anon;
 \set OTHER '''00000000-0000-0000-0000-00000000b101'''
 
 insert into staff_roles(tenant_id, user_id, module, role) values (:T1, :HRMGR, 'hr', 'manager');
-update hr_employees set user_id = :EMP where employee_no = 'HR-EMP-2026-0001';
+update hr_employees set user_id = :EMP where email = 'alice.anyanzwa@example.com';
 insert into hr_employees(tenant_id, first_name, last_name, email, user_id)
   values (:T1, 'Hana', 'Admin',   'hana.admin.leave-test@example.com',   :HRADM),
          (:T1, 'Gabe', 'Manager', 'gabe.manager.leave-test@example.com', :HRMGR);
 insert into hr_leave_types(tenant_id, name) values (:T1, 'Annual (test)');
 
-select id as e_emp from hr_employees where employee_no = 'HR-EMP-2026-0001' \gset
+select id as e_emp from hr_employees where email = 'alice.anyanzwa@example.com' \gset
 select id as e_adm from hr_employees where email = 'hana.admin.leave-test@example.com' \gset
 select id as e_mgr from hr_employees where email = 'gabe.manager.leave-test@example.com' \gset
 select id as lt from hr_leave_types where name = 'Annual (test)' \gset
